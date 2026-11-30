@@ -22,8 +22,8 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
   stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
 
 /* ---- login ---- */
-let authMode='entrar',authMsg='';
-function authView(){const c=sbReady();return `<div class="ob"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px"><span style="width:56px;height:70px;color:var(--pri)">${LOGO}</span><div class="brandrow" style="font-size:28px">Prumo <b>Feedback</b></div><p class="mut">Ambiente de testes</p>
+let authMode=location.hash==='#criar'?'criar':'entrar',authMsg='';
+function authView(){const c=sbReady();return `<div class="ob"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px"><a href="../" class="wmark" aria-label="Prumo Feedback, voltar ao site"><span class="wm" aria-hidden="true">${LOGO}</span><span aria-hidden="true">rumo <b>Feedback</b></span></a><p class="mut">Feedback, desenvolvimento e devolutivas com IA</p>
  ${!c?`<div class="card"><h3>Falta configurar</h3><p class="sm mut" style="margin-top:6px">Preencha o arquivo config.js com a URL e a chave pública do seu projeto Supabase.</p></div>`:`
  <div class="seg">${[['entrar','Entrar'],['criar','Criar conta']].map(x=>`<button class="${authMode===x[0]?'on':''}" data-a="authMode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>
  <label class="f">E-mail<input id="au_e" type="email" autocomplete="email"></label>

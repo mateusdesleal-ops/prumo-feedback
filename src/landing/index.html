@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prumo Feedback · Feedback, desenvolvimento e devolutivas com IA</title>
+<meta name="description" content="Prepare, treine por voz e conduza feedbacks, 1:1, PDIs e devolutivas técnicas de seleção com IA. Para líderes e equipes de RH.">
+<meta name="theme-color" content="#4A2D5E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Prumo Feedback">
+<meta property="og:description" content="Conversas difíceis, conduzidas com técnica e humanidade. Para líderes e RH.">
+<meta property="og:image" content="icon-512.png">
+<script>
+/* links de login, convite e recuperação de senha seguem direto para o app */
+(function(){var h=location.hash||'',q=location.search||'';
+ if(/access_token|refresh_token|type=recovery|type=signup|error_description|^#entrar=|^#(lider|rh|ambos)$/.test(h)||/[?&]code=/.test(q)){location.replace('app/'+q+h)}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#4A2D5E;--plum2:#5A3672;--coral:#E8604C;--teal:#22A894;--blue:#3B82C4;--ink:#1F2333;--mut:#5F6475;--line:#E5E7ED;--bg:#F4F5F8;--chip:#F1ECF5;--sh:0 1px 2px #1f23330a,0 10px 30px #1f23331a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.wm{display:inline-flex;align-items:flex-end;text-decoration:none;color:var(--plum);font-weight:800;letter-spacing:-.02em;line-height:1}
+.wm svg{fill:currentColor;display:block}
+.wm b{color:var(--coral);font-weight:700;margin-left:.22em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font:600 15.5px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.p{background:var(--plum);color:#fff;box-shadow:0 6px 18px #4a2d5e40}.btn.p:hover{background:var(--plum2)}
+.btn.c{background:var(--coral);color:#fff;box-shadow:0 6px 18px #e8604c40}
+.btn.l{background:#fff;color:var(--plum);box-shadow:inset 0 0 0 1.5px #d8cfe0}
+.btn.w{background:#fff;color:var(--plum)}
+.btn.g{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff66}
+/* topo */
+header{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;height:68px}
+header nav{display:flex;gap:22px;margin-left:auto;font-size:14.5px;font-weight:500}
+header nav a{text-decoration:none;color:var(--mut)}header nav a:hover{color:var(--plum)}
+header .acts{display:flex;gap:8px}
+header .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+@media(max-width:900px){header nav{display:none}header .acts{margin-left:auto}}
+@media(max-width:480px){header .btn.p{display:none}}
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#efe6f5 0,transparent 60%),radial-gradient(800px 400px at -10% 110%,#fde9e5 0,transparent 55%),var(--bg);padding:64px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--plum);background:#fff;border:1px solid #e6dcef;border-radius:999px;padding:6px 12px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 18px;font-weight:800}
+h1 em{font-style:normal;color:var(--coral)}
+.lead{font-size:clamp(17px,1.6vw,19.5px);color:var(--mut);max-width:560px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero .note{font-size:13.5px;color:var(--mut);margin-top:14px}
+.shots{position:relative;min-height:470px}
+.shot-d{border-radius:16px;box-shadow:var(--sh);border:1px solid var(--line);width:100%;background:#fff}
+.phone{position:absolute;width:210px;border-radius:30px;padding:8px;background:#141018;box-shadow:0 20px 50px #1f233359}
+.phone img{border-radius:23px}
+.shots .phone{right:-10px;bottom:-30px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.shots{min-height:0;margin-top:10px}.shots .phone{width:150px;right:6px;bottom:-24px}}
+/* faixa */
+.strip{border-block:1px solid var(--line);background:#fff}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:10px 34px;justify-content:center;padding:18px 22px;font-size:14px;color:var(--mut);font-weight:500}
+.strip b{color:var(--plum)}
+/* seções */
+section{padding:84px 0}
+.sec-h{max-width:720px;margin:0 auto 44px;text-align:center}
+.sec-h .k{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px;font-weight:800}
+.sec-h p{color:var(--mut);font-size:17.5px;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid3,.grid2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 1px 2px #1f23330a}
+.card h3{font-size:19px;margin:12px 0 6px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bg-p{background:var(--plum)}.bg-c{background:var(--coral)}.bg-t{background:var(--teal)}.bg-b{background:var(--blue)}
+.alt{background:var(--bg)}
+/* para quem */
+.aud{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.aud{grid-template-columns:1fr}}
+.aud .card{padding:30px}
+.aud .tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--chip);color:var(--plum)}
+.aud .card.rh .tag{background:#e3f5f2;color:#167a6b}
+.aud h3{font-size:24px;margin:14px 0 10px}
+ul.chk{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;align-content:start}
+ul.chk li{display:flex;gap:10px;font-size:15.5px;color:var(--ink)}
+ul.chk li::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
+/* passos */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.steps .card{position:relative}
+.steps .n{font-size:13px;font-weight:800;color:var(--coral);letter-spacing:.06em}
+/* destaque com imagem */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.feat.rev .txt{order:2}
+@media(max-width:900px){.feat{grid-template-columns:1fr;gap:28px}.feat.rev .txt{order:0}}
+.feat .txt h2{text-align:left}
+.feat .txt p{color:var(--mut);font-size:17px}
+.pair-ph{display:flex;gap:18px;justify-content:center}
+.pair-ph .phone{position:static;width:min(240px,46%)}
+.pair-ph .phone:nth-child(2){margin-top:40px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.roles div{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.roles b{display:block;font-size:15.5px}.roles span{font-size:14px;color:var(--mut)}
+/* método */
+.metodo{background:var(--plum);color:#fff}
+.metodo .sec-h p{color:#dccfe6}.metodo .sec-h .k{color:#F5A28F}
+.letters{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:900px){.letters{grid-template-columns:1fr}}
+.letters div{background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:22px}
+.letters b{display:block;font-size:44px;line-height:1;font-weight:800;color:#F5A28F}
+.letters h3{margin:10px 0 6px;font-size:17px}
+.letters p{margin:0;font-size:14.5px;color:#e6dcee}
+.metodo .base{margin-top:26px;text-align:center;color:#dccfe6;font-size:14.5px}
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{display:flex;flex-direction:column}
+.plan .pr{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.plan .pr small{font-size:15px;font-weight:500;color:var(--mut)}
+.plan .yr{font-size:13.5px;color:var(--mut);min-height:20px}
+.plan ul.chk{flex:1}
+.plan.hl{border:2px solid var(--plum);box-shadow:var(--sh);position:relative}
+.plan.hl::before{content:"Mais escolhido";position:absolute;top:-12px;left:24px;background:var(--plum);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.early{max-width:760px;margin:0 auto 28px;text-align:center;background:#e3f5f2;color:#145f54;border-radius:14px;padding:14px 18px;font-size:15px}
+/* ética */
+.trust .card h3{font-size:17px}
+/* faq */
+.faq{max-width:820px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line);padding:18px 4px}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--coral);font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--mut);margin:10px 0 0}
+/* cta final */
+.final{background:linear-gradient(135deg,#4A2D5E,#3a2149);color:#fff;text-align:center;border-radius:28px;padding:56px 26px}
+.final h2{margin-top:0}.final p{color:#dccfe6;font-size:17.5px;max-width:620px;margin:0 auto}
+.final .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+footer{padding:40px 0 50px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between}
+footer a{text-decoration:none}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 544 684"><path d="%%LOGO%%"/></symbol></svg>
+
+<header><div class="wrap">
+ <a class="wm" href="#" aria-label="Prumo Feedback" style="font-size:24px"><svg width="20" height="25" aria-hidden="true"><use href="#logo"/></svg><span aria-hidden="true">rumo</span><b aria-hidden="true">Feedback</b></a>
+ <nav aria-label="Seções"><a href="#lideres">Para líderes</a><a href="#rh">Para RH</a><a href="#simulador">Simulador</a><a href="#metodo">Método Prumo</a><a href="#planos">Planos</a></nav>
+ <div class="acts"><a class="btn l" href="app/">Entrar</a><a class="btn p" href="app/#criar">Começar grátis</a></div>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+ <div>
+  <span class="eyebrow"><i></i> Acesso antecipado aberto</span>
+  <h1>Conversas difíceis, conduzidas com <em>técnica</em> e humanidade.</h1>
+  <p class="lead">O Prumo Feedback ajuda líderes e equipes de RH a preparar, treinar por voz e conduzir feedbacks, reuniões 1:1, PDIs e devolutivas técnicas de seleção, com uma IA que respeita a ética e as pessoas.</p>
+  <div class="cta"><a class="btn c" href="app/#criar">Criar conta grátis</a><a class="btn l" href="#como">Ver como funciona</a></div>
+  <p class="note">No computador e no celular. Sem cartão de crédito.</p>
+ </div>
+ <div class="shots reveal">
+  <img class="shot-d" src="img/home_d.webp" alt="Painel do líder no Prumo Feedback com a próxima reunião 1:1, indicadores e ações rápidas" width="1400" height="875">
+  <div class="phone"><img src="img/call_m.webp" alt="Chamada de treino por voz com um personagem que reage como um liderado real" width="600" height="1298"></div>
+ </div>
+</div></section>
+
+<div class="strip"><div class="wrap"><span><b>Feedback</b> com método</span><span><b>Simulador</b> por voz</span><span><b>Devolutivas</b> técnicas</span><span><b>PDI</b> e 1:1</span><span><b>Equipes</b> que aprendem juntas</span></div></div>
+
+<section id="como"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Como funciona</span><h2>Da preparação ao acompanhamento, num só lugar</h2><p>Nada de improviso antes de uma conversa importante, e nada de acordo esquecido depois dela.</p></div>
+ <div class="steps">
+  <div class="card reveal"><span class="n">01 · PREPARE</span><h3>Organize os fatos</h3><p>Descreva a situação, o comportamento e o impacto. O Prumo aponta rótulos e julgamentos e monta um roteiro com falas prontas.</p></div>
+  <div class="card reveal"><span class="n">02 · TREINE</span><h3>Ensaie por voz</h3><p>Converse com um personagem que reage como uma pessoa real: questiona, resiste, se emociona. Receba uma avaliação no final.</p></div>
+  <div class="card reveal"><span class="n">03 · CONDUZA</span><h3>Converse com segurança</h3><p>Leve o roteiro para a conversa, registre o retorno da pessoa e o que foi combinado, inclusive por voz.</p></div>
+  <div class="card reveal"><span class="n">04 · ACOMPANHE</span><h3>Feche o ciclo</h3><p>Agenda, PDIs, metas e reconhecimento lembram você de retomar. Envie à pessoa um resumo em PDF, com assinatura opcional.</p></div>
+ </div>
+</div></section>
+
+<section class="alt" id="lideres"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Para quem é</span><h2>Feito para quem lidera pessoas e para quem seleciona pessoas</h2><p>Duas visões, cada uma com os campos, exemplos e conteúdos do seu dia a dia.</p></div>
+ <div class="aud">
+  <div class="card reveal"><span class="tag">Líderes e gestores</span><h3>Feedback que gera mudança, sem desgaste</h3><p>Para supervisores, coordenadores e gerentes que querem conversar melhor com a equipe.</p>
+   <ul class="chk"><li>Preparar feedback com o Método Prumo e roteiro gerado por IA</li><li>Reuniões 1:1 com pauta, PDIs com ações e prazos, metas e reconhecimento</li><li>Mentor IA para pensar situações delicadas, a qualquer hora</li><li>Simulador por voz com personagens prontos ou criados por você</li><li>Seu gestor acompanha, comenta e orienta pelo próprio Prumo</li></ul></div>
+  <div class="card rh reveal" id="rh"><span class="tag">RH, recrutadores e psicólogos</span><h3>Devolutivas técnicas, nunca "não teve perfil"</h3><p>Para equipes de recrutamento e seleção que levam a devolutiva a sério.</p>
+   <ul class="chk"><li>Critérios, níveis exigidos e observados, instrumentos e evidências</li><li>Decisão integrada quando a reprovação vem de várias etapas</li><li>Alertas de termos subjetivos e dados sensíveis antes de enviar</li><li>Narre por voz como foi o candidato e a IA faz as perguntas certas</li><li>Biblioteca de casos da equipe para aprender com os colegas</li></ul></div>
+ </div>
+</div></section>
+
+<section id="simulador"><div class="wrap feat">
+ <div class="txt reveal"><span class="k" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)">Simulador por voz</span>
+  <h2>Ensaie a conversa antes de ela acontecer</h2>
+  <p>Fale normalmente: o personagem ouve, responde em tempo real e pode até interromper você. No fim, você recebe uma avaliação com o que funcionou, o que ajustar e frases alternativas.</p>
+  <div class="roles"><div><b>Eu conduzo</b><span>Você dá o feedback ou a devolutiva, e a IA faz a outra pessoa e reage.</span></div><div><b>Eu recebo</b><span>A IA conduz como modelo e você aprende no lugar de quem recebe, com as técnicas explicadas.</span></div></div>
+  <p style="font-size:15px;margin-top:18px">Crie personagens a partir do estilo real de alguém: "tem muitos anos de casa, é reservado, mas quando contribui é arrogante". O Prumo monta o personagem para você treinar.</p>
+ </div>
+ <div class="pair-ph reveal"><div class="phone"><img src="img/call_m.webp" alt="Tela de chamada por voz com o personagem Rafael" width="600" height="1298"></div><div class="phone"><img src="img/dev_m.webp" alt="Devolutiva técnica com critérios, evidências e a escolha Eu conduzo ou Eu recebo" width="600" height="1298"></div></div>
+</div></section>
+
+<section class="metodo" id="metodo"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Método Prumo</span><h2>Cinco etapas. Começa no que você pensa, termina no acompanhamento.</h2><p>O método próprio do Prumo para conversas difíceis e devolutivas, aplicado em cada roteiro, simulação e trilha de aprendizado.</p></div>
+ <div class="letters">
+  <div class="reveal"><b>P</b><h3>Pensar antes</h3><p>Separe fatos de interpretações e confira seu estado emocional. O Prumo aponta rótulos, generalizações e suposições.</p></div>
+  <div class="reveal"><b>R</b><h3>Relatar o fato</h3><p>Comportamento observável, quando aconteceu e o impacto. Sem "você é", sem "sempre" e sem "nunca".</p></div>
+  <div class="reveal"><b>U</b><h3>Unir perspectivas</h3><p>Pergunte antes de concluir. Perguntas abertas e escuta ativa trazem o contexto que faltava.</p></div>
+  <div class="reveal"><b>M</b><h3>Mudança combinada</h3><p>Um acordo concreto, proposto pela própria pessoa: o quê, como, até quando e com qual apoio.</p></div>
+  <div class="reveal"><b>O</b><h3>Observar e acompanhar</h3><p>Retorno marcado e reconhecimento do progresso. Sem acompanhamento, o acordo se perde.</p></div>
+ </div>
+ <p class="base reveal">Fundamentado na Terapia Cognitivo-Comportamental, na análise funcional do comportamento, no questionamento socrático e em referências como Carl Rogers, Comunicação Não Violenta e feedback SCI.</p>
+</div></section>
+
+<section><div class="wrap feat rev">
+ <div class="txt reveal"><span class="k" style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)">Pensar antes</span>
+  <h2>A IA que ajuda você a revisar o próprio julgamento</h2>
+  <p>Escreva, sem filtro, o que você está pensando sobre a pessoa. O Prumo identifica armadilhas de pensamento, separa o que é fato do que é suposição e sugere um jeito mais equilibrado de entrar na conversa. Se você estiver irritado, ele sugere esperar.</p>
+  <p>Essa etapa é o que diferencia um feedback que gera defesa de um feedback que gera mudança.</p>
+ </div>
+ <div class="pair-ph reveal"><div class="phone" style="width:min(270px,70%)"><img src="img/pensar_m.webp" alt="Etapa Pensar antes mostrando armadilhas de pensamento como generalização e leitura mental" width="600" height="1298"></div></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Muito além do roteiro</span><h2>Tudo o que a rotina de quem cuida de pessoas pede</h2></div>
+ <div class="grid3">
+  <div class="card reveal"><span class="ico bg-p"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Mentor IA</h3><p>Descreva uma situação e receba critérios a considerar, riscos e um exemplo de fala. Por texto ou por voz.</p></div>
+  <div class="card reveal"><span class="ico bg-c"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></span><h3>Tudo por voz</h3><p>Fale em vez de digitar: registros, relatos de entrevista, perguntas ao Mentor e a própria simulação.</p></div>
+  <div class="card reveal"><span class="ico bg-t"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><h3>PDI, metas e 1:1</h3><p>Planos de desenvolvimento com ações e prazos, reuniões com pauta sugerida e indicadores da equipe.</p></div>
+  <div class="card reveal"><span class="ico bg-b"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><h3>PDF em um toque</h3><p>Resumo da conversa para o liderado, devolutiva para o candidato ou para o gestor, e relatórios.</p></div>
+  <div class="card reveal"><span class="ico bg-p"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h3>Equipes</h3><p>Convite por link. O gestor acompanha e comenta o trabalho de quem lidera; o RH compartilha casos e aprende junto.</p></div>
+  <div class="card reveal"><span class="ico bg-c"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span><h3>Prumo Academy</h3><p>Trilhas curtas com aula, exercício, quiz e cenário para praticar, incluindo o Método Prumo.</p></div>
+ </div>
+</div></section>
+
+<section class="trust"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Ética em primeiro lugar</span><h2>IA que apoia o julgamento humano, nunca o substitui</h2></div>
+ <div class="grid3">
+  <div class="card reveal"><h3>Sem diagnósticos</h3><p>A IA trabalha com comportamentos observáveis. Não rotula pessoas, não infere personalidade nem condições de saúde.</p></div>
+  <div class="card reveal"><h3>Decisões são humanas</h3><p>O Prumo não recomenda demissões, promoções ou punições. Ele organiza fatos e sugere caminhos; quem decide é você.</p></div>
+  <div class="card reveal"><h3>Respeito à LGPD e ao CFP</h3><p>Alertas de dados sensíveis, sem escores brutos de testes nas devolutivas e prazo de retenção informado ao candidato.</p></div>
+ </div>
+</div></section>
+
+<section class="alt" id="planos"><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Planos</span><h2>Comece grátis. Cresça quando fizer sentido.</h2></div>
+ <p class="early reveal"><b>Acesso antecipado:</b> durante a fase de testes, todos os recursos estão liberados sem custo. Os planos abaixo passam a valer no lançamento.</p>
+ <div class="plans">
+  <div class="card plan reveal"><h3>Gratuito</h3><div class="pr">R$ 0</div><div class="yr">para conhecer</div><ul class="chk"><li>Até 3 liderados</li><li>Feedback manual e agenda</li><li>Mentor IA (10 mensagens/mês)</li><li>Demonstração de voz (5 min)</li></ul><a class="btn l" style="margin-top:20px" href="app/#criar">Começar grátis</a></div>
+  <div class="card plan hl reveal"><h3>Pro</h3><div class="pr">R$ 39,90<small>/mês</small></div><div class="yr">ou R$ 399,90 por ano</div><ul class="chk"><li>Até 20 liderados</li><li>Feedback, Mentor e devolutivas com IA</li><li>Simulador por voz (60 min/mês)</li><li>1:1, PDI, metas, reconhecimento e relatórios</li><li>Academy e biblioteca completas</li></ul><a class="btn p" style="margin-top:20px" href="app/#criar">Testar agora</a></div>
+  <div class="card plan reveal"><h3>Premium</h3><div class="pr">R$ 79,90<small>/mês</small></div><div class="yr">ou R$ 799,90 por ano</div><ul class="chk"><li>Tudo do Pro</li><li>Liderados sem limite fixo</li><li>Simulador por voz (150 min/mês)</li><li>Cenários e personagens personalizados</li><li>Relatórios avançados e trilhas sob medida</li></ul><a class="btn l" style="margin-top:20px" href="app/#criar">Testar agora</a></div>
+ </div>
+ </div></section>
+
+<section><div class="wrap">
+ <div class="sec-h reveal"><span class="k">Perguntas frequentes</span><h2>Dúvidas comuns</h2></div>
+ <div class="faq">
+  <details class="reveal"><summary>Preciso instalar alguma coisa?</summary><p>Não. O Prumo funciona no navegador do computador e do celular. Se quiser, adicione o ícone à tela inicial do celular para abrir como um app.</p></details>
+  <details class="reveal"><summary>A simulação por voz é com uma pessoa real?</summary><p>Não. É uma IA que interpreta um personagem fictício, com estilo, objeções e reações configuráveis. Você pode treinar quantas vezes quiser, sem constrangimento.</p></details>
+  <details class="reveal"><summary>Serve para devolutivas de candidatos internos e externos?</summary><p>Sim. Para externos, o texto é escrito para o candidato; para internos, também para o gestor do colaborador. Há suporte a decisões integradas de várias etapas.</p></details>
+  <details class="reveal"><summary>Meu gestor consegue ver o que eu faço?</summary><p>Só se vocês estiverem na mesma equipe no Prumo e ele estiver acima de você na hierarquia. Nesse caso, ele pode acompanhar, comentar e ajustar os registros da equipe.</p></details>
+  <details class="reveal"><summary>Posso usar com dados reais da minha equipe?</summary><p>Durante o acesso antecipado, recomendamos usar casos fictícios ou sem identificação. Antes do lançamento, ativaremos o processamento de IA em plano empresarial, com mais garantias de privacidade.</p></details>
+  <details class="reveal"><summary>A IA substitui o psicólogo ou o líder?</summary><p>Não. O Prumo organiza informações, aponta riscos e sugere caminhos. O julgamento técnico, as normas do CFP e as decisões continuam com as pessoas.</p></details>
+ </div>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+ <div class="final reveal"><h2>Sua próxima conversa difícil pode ser a melhor que você já conduziu.</h2><p>Crie sua conta em menos de um minuto e teste tudo durante o acesso antecipado.</p><div class="cta"><a class="btn w" href="app/#criar">Criar conta grátis</a><a class="btn g" href="app/">Já tenho conta</a></div></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <a class="wm" href="#" aria-label="Prumo Feedback" style="font-size:20px"><svg width="16" height="20" aria-hidden="true"><use href="#logo"/></svg><span aria-hidden="true">rumo</span><b aria-hidden="true">Feedback</b></a>
+ <span>Feedback, desenvolvimento e devolutivas com IA.</span>
+ <span><a href="app/">Entrar</a> · <a href="#planos">Planos</a> · <a href="#metodo">Método Prumo</a></span>
+ <span>© 2026 Prumo Feedback</span>
+</div></footer>
+<script>
+(function(){var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'}):null;
+ document.querySelectorAll('.reveal').forEach(function(el){io?io.observe(el):el.classList.add('on')})})();
+</script>
+</body>
+</html>

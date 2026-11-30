@@ -433,3 +433,8 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 #alvoBar small{opacity:.9}
 @media(max-width:420px){#alvoBar small{display:none}}
 @media print{#alvoBar{display:none!important}}
+/* marca grande (login) */
+.wmark{display:inline-flex;align-items:flex-end;text-decoration:none;color:var(--plum);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.02em}
+.wmark .wm{width:39px;height:49px;margin:0 2px 3px 0;color:var(--plum)}
+.wmark b{color:var(--coral);font-weight:700}
+.tag{align-self:flex-start;white-space:nowrap}
