@@ -791,7 +791,6 @@ V.lidEdit=p=>{const l=S.lid.find(x=>x.id===p.id)||{status:'ativo',comp:[]};retur
  <p style="font-size:14px;font-weight:500;margin-bottom:6px">Competências em foco</p>${chips('l_comp',[...new Set([...COMPET,...(l.comp||[])])],l.comp||[])}
  <label class="f" style="margin-top:12px">Observações profissionais autorizadas<textarea id="l_obs" placeholder="Apenas informações profissionais necessárias.">${esc(l.obs)}</textarea></label>
  <label class="f">Status${sel('l_st',[['ativo','Ativo'],['inativo','Inativo']],l.status)}</label>
- <p class="note">Evite dados sensíveis (saúde, religião, vida pessoal), conforme a LGPD.</p>
  <div class="btns"><button class="btn full" data-a="lidSave" data-id="${p.id||''}">Salvar</button>${p.id?`<button class="btn danger full" data-a="lidDel" data-id="${p.id}">Excluir liderado e registros</button>`:''}</div>`}};
 const NIVEIS_CARGO=['','Estágio','Trainee','Júnior','Pleno','Sênior','Especialista','Supervisão','Coordenação','Gerência'];
 let LID_UNDO=null;
