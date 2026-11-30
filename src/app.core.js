@@ -186,18 +186,34 @@ A.teamF=d=>{teamF=d.f;render()};
 V.lidEdit=p=>{const l=S.lid.find(x=>x.id===p.id)||{status:'ativo',comp:[]};return {t:p.id?'Editar liderado':'Novo liderado',h:`
  <label class="f">Nome ou identificação abreviada *<input id="l_nome" value="${esc(l.nome)}"></label>
  <label class="f">Cargo<input id="l_cargo" value="${esc(l.cargo)}"></label>
+ <label class="f">Nível do cargo${sel('l_niv',NIVEIS_CARGO.map(n=>[n,n||'Selecione']),l.nivel||'')}</label>
  <label class="f">Departamento<input id="l_depto" value="${esc(l.depto)}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Ingresso<input type="date" id="l_ing" value="${esc(l.ingresso)}"></label><label class="f">Início na função<input type="date" id="l_fun" value="${esc(l.funcao)}"></label></div>
+ <div class="card mp" style="margin:4px 0 14px"><div class="mphd"><span class="mpl" style="width:34px;height:34px;font-size:15px;background:var(--teal)">${ic('spark')}</span><span class="grow"><b>Preencher com IA</b><br><span class="sm mut">Responsabilidades, objetivos e competências sugeridos pelo cargo, nível, área e tempo na função. Depois é só revisar.</span></span></div><div class="btns" style="margin-top:10px"><button class="btn sm" data-a="lidIA">${ic('spark')} Gerar sugestão</button><button class="btn sm ghost" data-a="lidIAUndo" id="l_undo" style="display:none">Desfazer</button></div></div>
  <label class="f">Responsabilidades<textarea id="l_resp">${esc(l.resp)}</textarea></label>
  <label class="f">Objetivos<textarea id="l_obj">${esc(l.obj)}</textarea></label>
- <p style="font-size:14px;font-weight:500;margin-bottom:6px">Competências em foco</p>${chips('l_comp',COMPET,l.comp||[])}
+ <p style="font-size:14px;font-weight:500;margin-bottom:6px">Competências em foco</p>${chips('l_comp',[...new Set([...COMPET,...(l.comp||[])])],l.comp||[])}
  <label class="f" style="margin-top:12px">Observações profissionais autorizadas<textarea id="l_obs" placeholder="Apenas informações profissionais necessárias.">${esc(l.obs)}</textarea></label>
  <label class="f">Status${sel('l_st',[['ativo','Ativo'],['inativo','Inativo']],l.status)}</label>
- <p class="note">Foto opcional disponível no app nativo. Evite dados sensíveis (saúde, religião, vida pessoal), conforme a LGPD.</p>
+ <p class="note">Evite dados sensíveis (saúde, religião, vida pessoal), conforme a LGPD.</p>
  <div class="btns"><button class="btn full" data-a="lidSave" data-id="${p.id||''}">Salvar</button>${p.id?`<button class="btn danger full" data-a="lidDel" data-id="${p.id}">Excluir liderado e registros</button>`:''}</div>`}};
+const NIVEIS_CARGO=['','Estágio','Trainee','Júnior','Pleno','Sênior','Especialista','Supervisão','Coordenação','Gerência'];
+let LID_UNDO=null;
+A.lidIA=async()=>{const cargo=val('l_cargo'),niv=val('l_niv'),dep=val('l_depto'),ing=val('l_ing'),fun=val('l_fun');if(!cargo)return toast('Informe o cargo para a IA sugerir.');
+ const meses=fun?Math.max(0,Math.round((Date.now()-new Date(fun+'T12:00'))/2.63e9)):null;const btn=document.querySelector('[data-a="lidIA"]');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> Gerando…'}
+ LID_UNDO={resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp')};
+ try{const j=await aiJSON(`${ETICA}\n\nSugira, para um líder brasileiro revisar, o perfil de função de uma pessoa da equipe. Seja realista e genérico (sem inventar dados da empresa), adequado ao nível do cargo.\nCargo: ${cargo}\nNível: ${niv||'não informado'}\nÁrea/departamento: ${dep||'não informado'}\nTempo na função atual: ${meses===null?'não informado':meses+' meses'}${meses!==null&&meses<6?' (recente: inclua objetivos de integração e domínio da função)':''}\n\nRetorne JSON: {"resp":["4 a 6 responsabilidades principais, começando com verbo no infinitivo, compatíveis com o nível"],"obj":["3 ou 4 objetivos para os próximos 6 a 12 meses, específicos e mensuráveis quando possível, compatíveis com o nível e o tempo na função"],"comp":["3 ou 4 competências comportamentais ou técnicas em foco, com 1 a 3 palavras cada"]}`,'quick');
+  const R=(j.resp||[]).map(String).filter(Boolean),O=(j.obj||[]).map(String).filter(Boolean),C=(j.comp||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,5);
+  if(!R.length&&!O.length)throw new Error('vazio');
+  const ta=(id,arr)=>{const e=$('#'+id);if(e&&arr.length)e.value=arr.map(x=>'- '+x.replace(/^[-•]\s*/,'')).join('\n')};ta('l_resp',R);ta('l_obj',O);
+  const box=$('#l_comp');if(box&&C.length){const atuais=[...box.querySelectorAll('.chip')].map(b=>b.dataset.val);const todos=[...new Set([...atuais,...C])];box.outerHTML=chips('l_comp',todos,C)}
+  const u=$('#l_undo');if(u)u.style.display='';toast('Sugestão pronta. Revise e ajuste antes de salvar.')}
+ catch(e){toast(e&&e.message&&e.message!=='vazio'?aiErr(e):'Não consegui gerar agora. Tente de novo.')}
+ finally{const b=document.querySelector('[data-a="lidIA"]');if(b){b.disabled=false;b.innerHTML=ic('spark')+' Gerar de novo'}}};
+A.lidIAUndo=()=>{if(!LID_UNDO)return;$('#l_resp').value=LID_UNDO.resp;$('#l_obj').value=LID_UNDO.obj;const box=$('#l_comp');if(box){const atuais=[...box.querySelectorAll('.chip')].map(b=>b.dataset.val);box.outerHTML=chips('l_comp',atuais,LID_UNDO.comp)}const u=$('#l_undo');if(u)u.style.display='none';LID_UNDO=null};
 A.lidSave=d=>{const nome=val('l_nome');if(!nome)return toast('Informe o nome ou uma identificação.');const st=val('l_st');
  if(!d.id&&st==='ativo'&&ativos().length>=plano().lid)return sheet(`<h3>Limite do plano ${esc(S.plano)}</h3><p class="mut" style="margin:8px 0">Seu plano permite ${plano().lid} liderados ativos.</p><div class="btns"><button class="btn full" data-a="goPlanos">Ver planos</button></div>`);
- const o={nome,cargo:val('l_cargo'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
+ const o={nome,cargo:val('l_cargo'),nivel:val('l_niv'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
  if(d.id)Object.assign(S.lid.find(x=>x.id===d.id),o);else S.lid.push({id:nid(),...o});save();toast('Liderado salvo');back()};
 A.lidDel=d=>confirmBox('Excluir este liderado e todos os registros ligados a ele?','Excluir',()=>{const id=d.id;S.lid=S.lid.filter(x=>x.id!==id);['ev','reun','rec'].forEach(k=>S[k]=S[k].filter(x=>x.lid!==id));S.pdi=S.pdi.filter(x=>x.lid!==id);save();stack=[{v:'team',p:{}}];render()});
 function timeline(lid){const it=[];
@@ -212,7 +228,7 @@ V.lid=p=>{const l=S.lid.find(x=>x.id===p.id);if(!l)return {t:'Liderado',h:empty(
  let tl=timeline(l.id);if(lidCat!=='todas')tl=tl.filter(i=>i.cat===lidCat);if(lidPer!=='todos')tl=tl.filter(i=>diasEntre(i.d,hoje())<=+lidPer);
  const prox=agendaItems().filter(i=>!i.ok&&i.t.includes(l.nome)&&i.data>=hoje()).slice(0,3);
  return {t:l.nome,act:`<button class="ib" data-a="go" data-v="lidEdit" data-id="${l.id}" aria-label="Editar">${ic('edit')}</button>`,h:`
- <div style="display:flex;gap:14px;align-items:center">${avatar(l.nome,64)}<div><h2>${esc(l.nome)}</h2><p class="mut sm">${esc(l.cargo)}${l.depto?' · '+esc(l.depto):''}</p><span class="tag ${l.status==='ativo'?'o':''}">${l.status==='ativo'?'Ativo':'Inativo'}</span></div></div>
+ <div style="display:flex;gap:14px;align-items:center">${avatar(l.nome,64)}<div><h2>${esc(l.nome)}</h2><p class="mut sm">${esc(l.cargo)}${l.nivel?' · '+esc(l.nivel):''}${l.depto?' · '+esc(l.depto):''}</p><span class="tag ${l.status==='ativo'?'o':''}">${l.status==='ativo'?'Ativo':'Inativo'}</span></div></div>
  <div class="qa" style="margin-top:16px">${[['fb','Feedback','fbNovo'],['cal','1:1','reunEdit'],['star','Reconhecer','recEdit'],['pdi','PDI','pdiEdit']].map(q=>`<button data-a="go" data-v="${q[2]}" data-lid="${l.id}"><span class="c">${ic(q[0])}</span>${q[1]}</button>`).join('')}</div>
  ${prox.length?`<div class="sec"><h3>Próximos acompanhamentos</h3></div><div class="list">${prox.map(i=>`<div class="row"><span class="tag">${esc(fd(i.data))}</span><span class="sm grow">${esc(i.t)}</span></div>`).join('')}</div>`:''}
  <div class="seg" style="margin-top:18px">${[['tl','Linha do tempo'],['dados','Dados']].map(x=>`<button class="${lidTab===x[0]?'on':''}" data-a="lidTab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>
