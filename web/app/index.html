@@ -486,6 +486,9 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 
 .qad button{gap:4px}.qad small{display:block;font-size:11.5px;line-height:1.3;color:var(--mut);font-weight:400;max-width:150px;text-align:center}
 
+.areanums{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}.areanums span{display:grid;justify-items:center;font-size:11px;color:var(--mut);min-width:58px;text-align:center;line-height:1.2}.areanums b{font-size:17px;color:var(--ink)}.areanums .bad b,.areacard b.bad{color:var(--bad)}
+@media(max-width:700px){.areanums{gap:8px}.areanums span{min-width:44px;font-size:10px}.areacard .row{flex-wrap:wrap}}
+
 body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
@@ -2792,7 +2795,7 @@ setInterval(()=>{if(USER&&!document.hidden)cmNovos()},120000);
    Recarregar a página mantém a tela atual (e o rascunho em andamento);
    os botões voltar e avançar do navegador percorrem as telas visitadas. */
 const NAV_KEY='prumo-nav';let NAV_IDX=0,NAV_REST=false,NAV_INI=null;try{NAV_INI=sessionStorage.getItem(NAV_KEY)}catch(e){}
-const navSnap=()=>({tab:curTab,stack:JSON.parse(JSON.stringify(stack)),idx:NAV_IDX,y:Math.round(scrollY),uid:USER?USER.id:null});
+const navSnap=()=>({tab:curTab,stack:JSON.parse(JSON.stringify(stack)),idx:NAV_IDX,y:Math.round(scrollY),uid:USER?USER.id:null,alvo:ALVO?ALVO.uid:null});
 function navSalvar(){if(!USER||ALVO||!S)return;try{sessionStorage.setItem(NAV_KEY,JSON.stringify({...navSnap(),fb:typeof FB!=='undefined'?FB:null,dv:typeof DV!=='undefined'?DV:null}))}catch(e){}}
 const navMarcar=()=>{try{history.replaceState({prumo:navSnap()},'')}catch(e){}};
 function navPush(){if(NAV_REST)return;NAV_IDX++;try{history.pushState({prumo:navSnap()},'')}catch(e){}}
@@ -2823,9 +2826,49 @@ function alvoMarcar(){if(!ALVO||!MEU)return;const pn=(MEU.perfil&&MEU.perfil.nom
  document.querySelectorAll('main h1,main h2,main .hello h2,main .hero h2').forEach(h=>{if(/^(Bom dia|Boa tarde|Boa noite)/.test(h.textContent.trim())&&!h.dataset.alvo){h.dataset.alvo=1;h.innerHTML=`Prumo de ${esc(an)}`}});
  document.querySelectorAll('[data-v="perfil"]').forEach(b=>{if(b.dataset.alvo)return;b.dataset.alvo=1;b.removeAttribute('data-a');b.innerHTML=`${avatar(pn,28)}<span>${esc(pn)}<br><small>Acompanhando ${esc(an.split(' ')[0])}</small></span>`;b.title='Você está vendo o Prumo de '+an});
  const ap=an.split(' ')[0];document.querySelectorAll('main *').forEach(el=>{if(el.children.length)return;const t=el.textContent.trim();if(/^você$/i.test(t))el.textContent=ap;else if(t==='Seus indicadores')el.textContent='Indicadores de '+ap;else if(/^Seus? /.test(t)&&el.closest('.sec,h3'))el.textContent=t.replace(/^Seus? /,'').replace(/^./,c=>c.toUpperCase())+' de '+ap});
- const m=$('main');if(m&&!m.querySelector('.alvoaviso')&&(stack.length<=1)){m.insertAdjacentHTML('afterbegin',`<div class="note alvoaviso" style="margin:0 0 12px;border-left:4px solid #E8604C"><b>Você está vendo o Prumo de ${esc(an)}</b>, não o seu. Os liderados, feedbacks e registros desta tela são de ${esc(an.split(' ')[0])}. O que você editar fica marcado como editado por ${esc(pn.split(' ')[0])}. <button class="btn sm line" style="margin-left:6px" data-a="sairAlvo">Voltar ao meu Prumo</button></div>`)}}
+ const m=$('main');if(m&&!m.querySelector('.alvoaviso')&&(stack.length<=1)&&!ALVO.escopo){m.insertAdjacentHTML('afterbegin',`<div class="note alvoaviso" style="margin:0 0 12px;border-left:4px solid #E8604C"><b>Você está vendo o Prumo de ${esc(an)}</b>, não o seu. Os liderados, feedbacks e registros desta tela são de ${esc(an.split(' ')[0])}. O que você editar fica marcado como editado por ${esc(pn.split(' ')[0])}. <button class="btn sm line" style="margin-left:6px" data-a="sairAlvo">Voltar ao meu Prumo</button></div>`)}}
 {const _r=render;render=function(...a){const r=_r.apply(this,a);if(ALVO)alvoMarcar();return r}}
 {const _a=A.abrirAlvo;A.abrirAlvo=async d=>{await _a(d);if(ALVO)toast('Você entrou no Prumo de '+(ALVO.nome||'outra pessoa'))}}
+
+
+/* ================= Visão unificada para quem está acima =================
+   O gestor vê, no próprio Prumo, os liderados de quem está abaixo dele e um painel da área.
+   Abrir um desses liderados mostra os registros feitos pelo supervisor, sem "virar" o supervisor. */
+let SUBS={},SUBS_T=0,SUBS_SIG='';
+async function subsCarregar(force){if(!USER||ALVO||!EQ.ok||!SB)return;const ab=abaixoDeMim();if(!ab.length){if(SUBS_SIG){SUBS={};SUBS_SIG='';render()}return}
+ if(!force&&Date.now()-SUBS_T<30000)return;SUBS_T=Date.now();
+ const {data,error}=await SB.from('app_state').select('user_id,data').in('user_id',ab.map(m=>m.user_id));if(error)return;
+ const n={};(data||[]).forEach(r=>{if(r.data&&Object.keys(r.data).length){try{n[r.user_id]={S:migrate(JSON.parse(JSON.stringify(r.data))),m:ab.find(x=>x.user_id===r.user_id),ts:r.data.ts||0}}catch(e){}}});
+ const sig=ab.map(m=>m.user_id+':'+((n[m.user_id]||{}).ts||0)).join('|');SUBS=n;if(sig!==SUBS_SIG){SUBS_SIG=sig;if(!ALVO&&['home','team'].includes((stack[stack.length-1]||{}).v))render()}}
+const subLista=()=>abaixoDeMim().map(m=>({m,d:SUBS[m.user_id]})).filter(x=>x.d);
+const pNome=n=>String(n||'').split(' ')[0];
+function subNums(T){const t=hoje(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+ return {lid:T.lid.filter(l=>l.status!=='inativo').length,fb:T.ev.filter(e=>e.tipo==='feedback'&&e.status==='realizado'&&e.data>=d30).length,
+  atr:T.reun.filter(r=>r.status==='agendada'&&r.data<t).length,pdi:T.pdi.filter(p=>!['concluído','cancelado'].includes(p.status)).length,
+  ult:[...T.ev.map(e=>e.data),...T.reun.filter(r=>r.status==='realizada').map(r=>r.data)].filter(Boolean).sort().pop()||''}}
+function areaCard(){const L=subLista();if(!L.length)return '';const tot={lid:0,fb:0,atr:0,pdi:0};
+ const rows=L.map(({m,d})=>{const n=subNums(d.S);for(const k in tot)tot[k]+=n[k];const via=!m.direto?nomeMembro(m.via):'';
+  return `<button class="row" data-a="abrirAlvo" data-u="${m.user_id}" style="text-align:left">${avatar(m.nome||'?',38)}<span class="grow"><b style="font-weight:600">${esc(m.nome||'Supervisor')}</b><br><span class="xs mut">${esc(m.cargo||'Líder')}${via?' · abaixo de '+esc(pNome(via)):''} · último registro ${n.ult?esc(fd(n.ult)):'—'}</span></span><span class="areanums"><span><b>${n.lid}</b>liderados</span><span><b>${n.fb}</b>feedbacks 30d</span><span class="${n.atr?'bad':''}"><b>${n.atr}</b>1:1 atrasadas</span><span><b>${n.pdi}</b>PDIs</span></span>${ic('chev')}</button>`}).join('');
+ return `<div class="sec"><h3>Minha área</h3></div><div class="card areacard"><p class="sm mut" style="margin-bottom:10px">Líderes abaixo de você: <b>${tot.lid}</b> liderados · <b>${tot.fb}</b> feedbacks nos últimos 30 dias · <b class="${tot.atr?'bad':''}">${tot.atr}</b> 1:1 atrasadas · <b>${tot.pdi}</b> PDIs ativos</p><div class="list" style="display:flex;flex-direction:column">${rows}</div><p class="xs mut" style="margin-top:8px">Toque num líder para abrir o Prumo dele.</p></div>`}
+{const _h=V.home;V.home=p=>{const r=_h(p);if(ALVO||soRH())return r;subsCarregar();const c=areaCard();if(c){const i=r.h.indexOf('</section>');r.h=i>=0?r.h.slice(0,i+10)+c+r.h.slice(i+10):c+r.h}return r}}
+function regsDe(T,id){return T.ev.filter(e=>e.lid===id).length+T.reun.filter(x=>x.lid===id).length+T.pdi.filter(x=>x.lid===id).length+((T.recs||[]).filter(x=>x.lid===id).length)}
+{const _t=V.team;V.team=p=>{const r=_t(p);if(ALVO)return r;if(!soRH())r.t='Liderados';subsCarregar();const L=subLista();if(!L.length)return r;
+ const q=(typeof teamQ!=='undefined'?teamQ:'').toLowerCase(),f=typeof teamF!=='undefined'?teamF:'ativo';
+ const sec=L.map(({m,d})=>{const ls=d.S.lid.filter(l=>(f==='todos'||l.status===f)&&(!q||(l.nome+' '+(l.cargo||'')+' '+(l.depto||'')).toLowerCase().includes(q)));if(!ls.length)return '';
+  return `<div class="sec"><h3>Equipe de ${esc(m.nome||'supervisor')}</h3></div><div class="list">${ls.map(l=>`<button class="row" data-a="abrirLidSub" data-u="${m.user_id}" data-id="${l.id}">${avatar(l.nome,44)}<span class="grow"><b style="font-weight:600">${esc(l.nome)}</b><br><span class="sm mut">${esc([l.cargo,l.depto].filter(Boolean).join(' · '))}</span><br><span class="tag" style="margin-top:4px">via ${esc(pNome(m.nome))}</span></span><span class="xs mut">${regsDe(d.S,l.id)} registros</span>${ic('chev')}</button>`).join('')}</div>`}).join('');
+ r.h+=sec?`<p class="xs mut" style="margin-top:14px">Abaixo, as pessoas lideradas por quem está abaixo de você. Os registros são feitos pelo supervisor de cada uma; você pode ver, comentar e editar.</p>${sec}`:'';return r}}
+A.abrirLidSub=async d=>{const {data,error}=await SB.from('app_state').select('data').eq('user_id',d.u).maybeSingle();if(error||!data||!data.data)return toast('Não consegui abrir agora.');
+ const volta=curTab||'team';if(!ALVO)MEU=S;ALVO={uid:d.u,nome:nomeMembro(d.u),base:data.data.ts||0,escopo:{volta}};S=migrate(data.data);document.body.classList.add('modo-alvo');barraAlvo();
+ stack.length=0;stack.push({v:'lid',p:{id:d.id}});curTab=volta;render();scrollTo(0,0);try{history.pushState({prumo:navSnap()},'')}catch(e){}};
+{const _b=barraAlvo;barraAlvo=function(){_b();const b=document.getElementById('alvoBar');if(b&&ALVO&&ALVO.escopo){b.innerHTML=`<span>${ic('team')} Equipe de <b>${esc(ALVO.nome)}</b><small> · registros feitos por ${esc(pNome(ALVO.nome))}</small></span><button data-a="sairAlvo">Voltar aos meus liderados</button>`;document.body.style.setProperty('--ab',b.offsetHeight+'px')}}}
+{const _s=A.sairAlvo;A.sairAlvo=d=>{const e=ALVO&&ALVO.escopo;_s(d);if(e){tab(e.volta||'team')}SUBS_T=0;subsCarregar(true)}}
+{const _bk=back;back=function(){if(ALVO&&ALVO.escopo&&stack.length<=1)return A.sairAlvo();return _bk()}}
+window.addEventListener('popstate',e=>{const st=e.state&&e.state.prumo;if(!st)return;const cur=ALVO?ALVO.uid:null,alvo=st.alvo||null;if(alvo===cur)return;
+ if(ALVO&&!alvo){clearTimeout(saveT);S=MEU;MEU=null;ALVO=null;document.body.classList.remove('modo-alvo');barraAlvo();return}
+ e.stopImmediatePropagation();tab('team')},true);
+function sairEscopo(){if(ALVO&&ALVO.escopo){clearTimeout(saveT);S=MEU;MEU=null;ALVO=null;document.body.classList.remove('modo-alvo');barraAlvo();SUBS_T=0}}
+{const _tb=tab;tab=function(v){sairEscopo();return _tb(v)}}
+{const _sd=A.side;if(_sd)A.side=(d,b)=>{sairEscopo();return _sd(d,b)}}
 
 }
 </script>

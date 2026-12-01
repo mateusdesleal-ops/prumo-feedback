@@ -467,3 +467,6 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .agtp{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
 
 .qad button{gap:4px}.qad small{display:block;font-size:11.5px;line-height:1.3;color:var(--mut);font-weight:400;max-width:150px;text-align:center}
+
+.areanums{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}.areanums span{display:grid;justify-items:center;font-size:11px;color:var(--mut);min-width:58px;text-align:center;line-height:1.2}.areanums b{font-size:17px;color:var(--ink)}.areanums .bad b,.areacard b.bad{color:var(--bad)}
+@media(max-width:700px){.areanums{gap:8px}.areanums span{min-width:44px;font-size:10px}.areacard .row{flex-wrap:wrap}}
