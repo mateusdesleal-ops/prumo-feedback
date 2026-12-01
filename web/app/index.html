@@ -1979,6 +1979,27 @@ GL_LIDER.unshift('Método Prumo','Armadilha de pensamento','Questionamento socr�
 fbPrompt=(o=>()=>{const p=o(),f=FB,x=f.mx||{},c=fbCfg(f.metodo),L=[...(c.x0||[]),...(c.x||[])].filter(([k])=>x[k]).map(([k,l])=>l.split(':')[0]+': '+x[k]);
  return L.length?p+`\n\nInformações próprias da metodologia ${f.metodo} (use-as na estrutura do roteiro):\n`+L.join('\n'):p})(fbPrompt);
 
+/* ---------- conferência: cada informação no campo certo ---------- */
+let FB_CHK=[];
+function fbCamposLista(){return [...document.querySelectorAll('main textarea[id^="f_"],main input[id="f_obj"],main input[id="f_res"]')].filter(e=>e.id!=='f_pens'&&e.type!=='hidden').map(e=>{const lb=e.closest('label.f'),h=lb&&lb.querySelector('.hint');return {id:e.id,nome:lb?(lb.firstChild&&lb.firstChild.textContent||'').trim():e.id,o:[e.placeholder,h&&h.textContent].filter(Boolean).join(' '),v:e.value.trim()}})}
+{const _s=A.fbStep;A.fbStep=async(d,b)=>{if(!(FB&&FB.step===0&&+d.to===1&&!d.chk&&CAP.sample))return _s(d,b);
+ const L=fbCamposLista(),pre=L.filter(c=>c.v);if(pre.length<2)return _s(d,b);
+ const bt=document.querySelector('main [data-a="fbStep"][data-to="1"]');if(bt){bt.disabled=true;bt.innerHTML='<span class="spin"></span> Conferindo os campos…'}closeSheet();
+ let j=null;try{j=await aiJSON(`${ETICA}\n\nUm líder está preenchendo a preparação de um feedback com a metodologia ${(METODOS.find(m=>m.id===FB.metodo)||{n:FB.metodo}).n}. Verifique se cada informação foi escrita no campo certo.\nCampos (id · nome · o que deve conter · conteúdo atual):\n${L.map(c=>`- ${c.id} · ${c.nome} · ${c.o||'-'} · ${c.v?'"'+c.v+'"':'(vazio)'}`).join('\n')}\n\nAponte SÓ casos claros em que um trecho pertence a outro campo (ex.: comportamento escrito em Situação; quando/onde dentro de Comportamento; consequência dentro de Comportamento; julgamento sobre a pessoa no lugar do comportamento). Não aponte detalhes pequenos nem reescreva. Indique também campos importantes vazios cujo conteúdo apareceu em outro campo ou que fazem falta para a metodologia.\nResponda em JSON: {"itens":[{"trecho":"cópia EXATA do trecho, como está","de":"id do campo atual","para":"id do campo certo","motivo":"explicação curta e didática"}],"faltando":[{"id":"id do campo","dica":"o que escrever, com exemplo curto baseado no caso"}]}`,'quick')}catch(e){}
+ if(bt){bt.disabled=false;bt.textContent='Continuar'}
+ const ids=new Set(L.map(c=>c.id)),nome=id=>(L.find(c=>c.id===id)||{}).nome||id;
+ FB_CHK=((j&&j.itens)||[]).filter(i=>i&&i.trecho&&ids.has(i.de)&&ids.has(i.para)&&i.de!==i.para&&(L.find(c=>c.id===i.de)||{v:''}).v.includes(String(i.trecho).trim()));
+ const falt=((j&&j.faltando)||[]).filter(f=>f&&ids.has(f.id)&&!(L.find(c=>c.id===f.id)||{}).v);
+ if(!FB_CHK.length&&!falt.length)return _s({...d,chk:1},b);
+ sheet(`<h3>Confira os campos</h3><p class="sm mut" style="margin:6px 0 10px">Cada campo tem um papel na metodologia. Separar bem ajuda a conversa a ficar clara e justa.</p>
+ ${FB_CHK.map((i,k)=>`<div class="card" id="chk${k}" style="margin-bottom:8px"><p class="sm">"<i>${esc(i.trecho)}</i>"</p><p class="sm" style="margin-top:6px">Está em <b>${esc(nome(i.de))}</b>, mas parece ser <b>${esc(nome(i.para))}</b>. <span class="mut">${esc(i.motivo||'')}</span></p><button class="btn sm" style="margin-top:8px" data-a="fbMover" data-k="${k}">Mover para ${esc(nome(i.para))}</button></div>`).join('')}
+ ${falt.map(f=>`<div class="card" style="margin-bottom:8px"><p class="sm"><b>${esc(nome(f.id))}</b> está vazio. <span class="mut">${esc(f.dica||'')}</span></p></div>`).join('')}
+ <div class="btns"><button class="btn" style="flex:1" data-a="closeSheet">Revisar os campos</button><button class="btn line" data-a="fbStep" data-to="1" data-chk="1">Continuar assim</button></div>`)}}
+A.fbMover=d=>{const i=FB_CHK[+d.k];if(!i)return;const de=$('#'+i.de),pa=$('#'+i.para),t=String(i.trecho).trim();if(!de||!pa)return;
+ de.value=de.value.replace(t,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/^[\s,;.\-:]+|[\s,;\-:]+$/g,'').trim();
+ const tt=t.charAt(0).toUpperCase()+t.slice(1);pa.value=(pa.value.trim()?pa.value.trim().replace(/[.;,]?$/,'.')+' ':'')+tt;[de,pa].forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})));
+ const c=$('#chk'+d.k);if(c)c.innerHTML=`<p class="sm">${ic('check')} Movido para <b>${esc((pa.closest('label.f')||{}).firstChild?.textContent||'')}</b>.</p>`};
+
 /* ---------- Devolutiva invertida: a IA dá a devolutiva e você vive o lugar do candidato ---------- */
 PERS_OCULTOS.push({id:'rec-prumo',nome:'Helena',estilo:'Técnica e acolhedora',idade:38,cargo:'Psicóloga de R&S',g:'f',voz:'glassy',pitch:1,rate:1,skin:'#C68B62',hair:'#2a1c14',shirt:'#4A2D5E',long:1,vozG:'Kore',desc:'Conduz devolutivas com critérios claros, evidências e acolhimento.'});
 function devDados(f){const etx=f.decisao==='integrada'?`decisão integrada das etapas: ${(f.etapas||[]).join(', ')}`:`etapa: ${f.etapa||'não informada'}`;
