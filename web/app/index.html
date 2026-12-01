@@ -484,6 +484,8 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .agic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}.agic svg{width:19px;height:19px}
 .agtp{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
 
+.qad button{gap:4px}.qad small{display:block;font-size:11.5px;line-height:1.3;color:var(--mut);font-weight:400;max-width:150px;text-align:center}
+
 body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
@@ -916,7 +918,7 @@ V.lid=p=>{const l=S.lid.find(x=>x.id===p.id);if(!l)return {t:'Liderado',h:empty(
  const prox=agendaItems().filter(i=>!i.ok&&(i.lid===l.id||i.t.includes(l.nome))&&i.data>=hoje()).sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||''))).slice(0,4);
  return {t:l.nome,act:`<button class="ib" data-a="go" data-v="lidEdit" data-id="${l.id}" aria-label="Editar">${ic('edit')}</button>`,h:`
  <div style="display:flex;gap:14px;align-items:center">${avatar(l.nome,64)}<div><h2>${esc(l.nome)}</h2><p class="mut sm">${esc(l.cargo)}${l.nivel?' · '+esc(l.nivel):''}${l.depto?' · '+esc(l.depto):''}</p><span class="tag ${l.status==='ativo'?'o':''}">${l.status==='ativo'?'Ativo':'Inativo'}</span></div></div>
- <div class="qa" style="margin-top:16px">${[['fb','Feedback','fbNovo'],['cal','1:1','reunEdit'],['star','Reconhecer','recEdit'],['pdi','PDI','pdiEdit']].map(q=>`<button data-a="go" data-v="${q[2]}" data-lid="${l.id}"><span class="c">${ic(q[0])}</span>${q[1]}</button>`).join('')}</div>
+ <div class="qa qad" style="margin-top:16px">${[['fb','Feedback','fbNovo','Falar sobre um comportamento ou situação específica'],['cal','1:1','reunEdit','Conversa periódica de acompanhamento'],['star','Reconhecer','recEdit','Valorizar algo que a pessoa fez bem'],['pdi','PDI','pdiEdit','Plano de desenvolvimento com ações e prazos']].map(q=>`<button data-a="go" data-v="${q[2]}" data-lid="${l.id}"><span class="c">${ic(q[0])}</span>${q[1]}<small>${q[3]}</small></button>`).join('')}</div>
  ${prox.length?`<div class="sec"><h3>Próximos acompanhamentos</h3></div><div class="list">${prox.map(i=>{const b=agBadge(i);return `<button class="row" ${b.v?`data-a="go" data-v="${b.v}" data-id="${i.id}"`:''} style="text-align:left;width:auto"><span class="agic" style="--c:${b.c}">${ic(b.ic)}</span><span class="grow"><span class="agtp" style="--c:${b.c}">${esc(b.n)}</span><br><span class="sm" style="font-weight:500">${esc(b.d)}</span></span><span class="tag">${esc(fd(i.data))}${i.hora?' · '+esc(i.hora):''}</span></button>`}).join('')}</div>`:''}
  <div class="seg" style="margin-top:18px">${[['tl','Linha do tempo'],['dados','Dados']].map(x=>`<button class="${lidTab===x[0]?'on':''}" data-a="lidTab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>
  ${lidTab==='tl'?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${sel('lcat',[['todas','Todas as categorias'],...Object.entries(CATN)],lidCat)}${sel('lper',[['todos','Todo o período'],['30','30 dias'],['90','90 dias'],['365','12 meses']],lidPer)}</div>
