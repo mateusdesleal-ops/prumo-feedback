@@ -145,3 +145,23 @@ A.casoBase=d=>{const c=casoBy({o:d.o,u:d.u,id:d.id});if(!c)return;const x=c.data
 async function eqAoEntrar(){BASE_TS=(S&&S.ts)||0;await eqCarregar(true);render();cmNovos();casosSync();
  const m=/^#entrar=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){PEND_CODE=m[1].toUpperCase();go('equipes');eqEntrar(PEND_CODE)}}
 setInterval(()=>{if(USER&&!document.hidden)cmNovos()},120000);
+
+/* ================= Navegação =================
+   Recarregar a página mantém a tela atual (e o rascunho em andamento);
+   os botões voltar e avançar do navegador percorrem as telas visitadas. */
+const NAV_KEY='prumo-nav';let NAV_IDX=0,NAV_REST=false,NAV_INI=null;try{NAV_INI=sessionStorage.getItem(NAV_KEY)}catch(e){}
+const navSnap=()=>({tab:curTab,stack:JSON.parse(JSON.stringify(stack)),idx:NAV_IDX,y:Math.round(scrollY),uid:USER?USER.id:null});
+function navSalvar(){if(!USER||ALVO||!S)return;try{sessionStorage.setItem(NAV_KEY,JSON.stringify({...navSnap(),fb:typeof FB!=='undefined'?FB:null,dv:typeof DV!=='undefined'?DV:null}))}catch(e){}}
+const navMarcar=()=>{try{history.replaceState({prumo:navSnap()},'')}catch(e){}};
+function navPush(){if(NAV_REST)return;NAV_IDX++;try{history.pushState({prumo:navSnap()},'')}catch(e){}}
+{const _go=go;go=function(v,p={}){if(!NAV_REST)navMarcar();_go(v,p);navPush()}}
+{const _tab=tab;tab=function(v){if(!NAV_REST)navMarcar();const mesma=stack.length===1&&curTab===v;_tab(v);if(!mesma)navPush()}}
+{const _back=back;back=function(){const st=history.state&&history.state.prumo;if(st&&st.idx>0&&stack.length>1){history.back();return}_back();navMarcar()}}
+window.addEventListener('popstate',e=>{const st=e.state&&e.state.prumo;if(!st||!S||!USER||(st.uid&&st.uid!==USER.id))return;
+ NAV_REST=true;try{closeSheet()}catch(x){}stack=st.stack;curTab=st.tab;NAV_IDX=st.idx||0;render();NAV_REST=false;requestAnimationFrame(()=>scrollTo(0,st.y||0))});
+{const _r=render;render=function(){_r();navSalvar()}}
+let navT=null;window.addEventListener('scroll',()=>{clearTimeout(navT);navT=setTimeout(()=>{navSalvar();if(history.state&&history.state.prumo)navMarcar()},250)},{passive:true});
+function navRestaurar(){if(/^#(lider|rh|ambos|entrar=)/.test(location.hash||''))return navMarcar();
+ try{const n=JSON.parse(NAV_INI||'null');NAV_INI=null;if(!n||!USER||n.uid!==USER.id||!Array.isArray(n.stack)||!n.stack.length||!n.stack.every(x=>x&&V[x.v]))return navMarcar();
+  if(n.fb&&typeof FB!=='undefined')FB=n.fb;if(n.dv&&typeof DV!=='undefined')DV=n.dv;
+  NAV_REST=true;stack=n.stack;curTab=n.tab||'home';NAV_IDX=n.idx||0;render();NAV_REST=false;navMarcar();requestAnimationFrame(()=>setTimeout(()=>scrollTo(0,n.y||0),60))}catch(e){navMarcar()}}
