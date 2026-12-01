@@ -133,6 +133,7 @@ function agendaItems(){
  S.ag.forEach(a=>it.push({id:a.id,k:'ag',data:a.data,hora:a.hora,t:a.titulo,ok:a.ok,tipo:a.tipo}));
  S.ev.filter(e=>e.tipo==='compromisso').forEach(e=>it.push({id:e.id,k:'ev',data:e.prazo||e.data,t:e.titulo+(e.lid?' · '+lidN(e.lid):''),ok:e.status==='concluido',tipo:'Compromisso'}));
  (temRH()?S.dev||[]:[]).forEach(d=>d.prazo&&it.push({id:d.id,k:'dev',data:d.prazo,t:'Devolutiva: '+d.cand+' · '+d.vaga,ok:d.status==='realizada',tipo:'Devolutiva'}));
+ S.ev.filter(e=>e.tipo==='feedback'&&e.status==='planejado'&&e.quando).forEach(e=>it.push({id:e.id,k:'fbpl',data:e.quando,hora:e.hora,t:'Conversa de feedback: '+(lidN(e.lid)||'anônimo'),ok:false,tipo:'Feedback'}));
  S.ev.filter(e=>e.tipo==='feedback'&&e.acomp).forEach(e=>it.push({id:e.id,k:'fbac',data:e.acomp,t:'Acompanhar feedback: '+(lidN(e.lid)||'anônimo'),ok:!!e.acompOk,tipo:'Feedback'}));
  const it2=soRH()?it.filter(i=>i.k==='dev'||i.k==='ag'||(i.k==='ev'&&!S.ev.find(e=>e.id===i.id&&e.lid))):it;
  return it2.sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));
@@ -142,7 +143,7 @@ function recomendacoes(){
  ativos().forEach(l=>{const rs=S.reun.filter(x=>x.lid===l.id&&x.status==='concluida').sort((a,b)=>b.data.localeCompare(a.data));const ag=S.reun.some(x=>x.lid===l.id&&x.status==='agendada');if(ag)return;const dd=rs[0]?diasEntre(rs[0].data,t):null;if(dd===null||dd>30)r.push({t:dd===null?`Você ainda não registrou uma 1:1 com ${l.nome}.`:`Sua última 1:1 com ${l.nome} foi há ${dd} dias.`,a:'go',v:'reunEdit',p:{lid:l.id},b:'Agendar 1:1'})});
  S.pdi.forEach(p=>p.acoes.filter(a=>!a.ok&&a.prazo&&diasEntre(t,a.prazo)>=0&&diasEntre(t,a.prazo)<=7).forEach(a=>r.push({t:`Ação de PDI vence ${diasEntre(t,a.prazo)===0?'hoje':'em '+diasEntre(t,a.prazo)+' dias'}: ${a.t}`,a:'go',v:'pdiVer',p:{id:p.id},b:'Abrir PDI'})));
  const atr=agendaItems().filter(i=>!i.ok&&i.data<t);if(atr.length)r.push({t:`Você tem ${atr.length} compromisso${atr.length>1?'s':''} atrasado${atr.length>1?'s':''}.`,a:'go',v:'agenda',p:{f:'atrasados'},b:'Ver agenda'});
- const rasc=S.ev.filter(e=>e.tipo==='feedback'&&e.status==='rascunho');if(rasc.length)r.push({t:`Há ${rasc.length} feedback${rasc.length>1?'s':''} em rascunho esperando para ser realizado.`,a:'go',v:'feedbacks',p:{},b:'Ver feedbacks'});
+ const rasc=S.ev.filter(e=>e.tipo==='feedback'&&(e.status==='rascunho'||e.status==='planejado'));if(rasc.length)r.push({t:`Há ${rasc.length} feedback${rasc.length>1?'s':''} planejado${rasc.length>1?'s':''} esperando para ser realizado${rasc.length>1?'s':''}.`,a:'go',v:'feedbacks',p:{},b:'Ver feedbacks'});
  const ult=S.sims.map(s=>s.data).sort().pop();if(!ult||diasEntre(ult,t)>7)r.push({t:'Faz mais de uma semana que você não pratica no Simula.',a:'tab',v:'simula',b:'Praticar agora'});
  const dva=(temRH()?S.dev||[]:[]).filter(d=>d.status!=='realizada'&&d.prazo&&d.prazo<t);if(dva.length)r.unshift({t:`${dva.length} devolutiva${dva.length>1?'s':''} de candidato${dva.length>1?'s':''} com prazo vencido.`,a:'go',v:'devs',b:'Ver devolutivas'});
  return r.slice(0,5);
