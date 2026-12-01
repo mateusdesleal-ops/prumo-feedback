@@ -438,3 +438,4 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .wmark .wm{width:39px;height:49px;margin:0 2px 3px 0;color:var(--plum)}
 .wmark b{color:var(--coral);font-weight:700}
 .tag{align-self:flex-start;white-space:nowrap}
+.melh{display:flex;justify-content:flex-end;margin:-6px 0 10px}.melh .btn{min-height:32px;font-size:13px}

@@ -190,12 +190,28 @@ V.lidEdit=p=>{const l=S.lid.find(x=>x.id===p.id)||{status:'ativo',comp:[]};retur
  <label class="f">Departamento<input id="l_depto" value="${esc(l.depto)}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Ingresso<input type="date" id="l_ing" value="${esc(l.ingresso)}"></label><label class="f">Início na função<input type="date" id="l_fun" value="${esc(l.funcao)}"></label></div>
  <div class="card mp" style="margin:4px 0 14px"><div class="mphd"><span class="mpl" style="width:34px;height:34px;font-size:15px;background:var(--teal)">${ic('spark')}</span><span class="grow"><b>Preencher com IA</b><br><span class="sm mut">Responsabilidades, objetivos e competências sugeridos pelo cargo, nível, área e tempo na função. Depois é só revisar.</span></span></div><div class="btns" style="margin-top:10px"><button class="btn sm" data-a="lidIA">${ic('spark')} Gerar sugestão</button><button class="btn sm ghost" data-a="lidIAUndo" id="l_undo" style="display:none">Desfazer</button></div></div>
- <label class="f">Responsabilidades<textarea id="l_resp">${esc(l.resp)}</textarea></label>
- <label class="f">Objetivos<textarea id="l_obj">${esc(l.obj)}</textarea></label>
+ <label class="f">Responsabilidades<textarea id="l_resp">${esc(l.resp)}</textarea></label>${melhorarBtn('l_resp','responsabilidades do cargo')}
+ <label class="f">Objetivos<textarea id="l_obj">${esc(l.obj)}</textarea></label>${melhorarBtn('l_obj','objetivos do período')}
  <p style="font-size:14px;font-weight:500;margin-bottom:6px">Competências em foco</p>${chips('l_comp',[...new Set([...COMPET,...(l.comp||[])])],l.comp||[])}
- <label class="f" style="margin-top:12px">Observações profissionais autorizadas<textarea id="l_obs" placeholder="Apenas informações profissionais necessárias.">${esc(l.obs)}</textarea></label>
+ <label class="f" style="margin-top:12px">Observações profissionais autorizadas<textarea id="l_obs" placeholder="Apenas informações profissionais necessárias.">${esc(l.obs)}</textarea></label>${melhorarBtn('l_obs','observações profissionais')}
  <label class="f">Status${sel('l_st',[['ativo','Ativo'],['inativo','Inativo']],l.status)}</label>
  <div class="btns"><button class="btn full" data-a="lidSave" data-id="${p.id||''}">Salvar</button>${p.id?`<button class="btn danger full" data-a="lidDel" data-id="${p.id}">Excluir liderado e registros</button>`:''}</div>`}};
+/* ---- Melhorar com IA: corrige o português e sugere melhorias; a pessoa aprova ou ajusta ---- */
+const melhorarBtn=(id,tipo)=>`<div class="melh"><button type="button" class="btn sm ghost" data-a="melhorar" data-id="${id}" data-tipo="${esc(tipo)}">${ic('spark')} Melhorar com IA</button></div>`;
+const MELH_REGRAS={'objetivos do período':'Torne cada objetivo específico, mensurável e com prazo quando fizer sentido (sem inventar números que não estejam no texto; se faltar a meta, mantenha e sinalize nas mudanças).','responsabilidades do cargo':'Comece cada item com verbo no infinitivo, um item por linha, sem redundâncias.','observações profissionais':'Mantenha apenas fatos profissionais e objetivos; se houver julgamento pessoal ou dado sensível, reescreva de forma neutra e sinalize nas mudanças.'};
+A.melhorar=async d=>{const ta=$('#'+d.id);if(!ta)return;const txt=ta.value.trim();if(txt.length<8)return toast('Escreva algo primeiro para a IA melhorar.');
+ const b=document.querySelector(`[data-a="melhorar"][data-id="${d.id}"]`);if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> Melhorando…'}
+ try{const ctx=[val('l_cargo')&&'Cargo: '+val('l_cargo'),val('l_niv')&&'Nível: '+val('l_niv'),val('l_depto')&&'Área: '+val('l_depto')].filter(Boolean).join(' · ');
+  const j=await aiJSON(`${ETICA}\n\nRevise um texto de ${d.tipo} escrito por um gestor. Corrija ortografia, gramática, pontuação e concordância, e melhore a clareza e a objetividade. ${MELH_REGRAS[d.tipo]||''}\nRegras: preserve o sentido, os fatos, os números e os nomes próprios (sistemas, ferramentas, siglas como estão); não invente informações; mantenha o formato de lista com "- " se o original usar lista; português do Brasil.${ctx?'\nContexto: '+ctx:''}\n\nTexto original:\n${txt}\n\nRetorne JSON: {"texto":"versão revisada completa","mudancas":["até 6 mudanças principais, curtas, ex.: 'Corrigido \\"a função\\" para \\"à função\\"'"]}`,'quick');
+  const nv=String(j.texto||'').trim();if(!nv)throw new Error('vazio');
+  sheet(`<h3>Versão sugerida</h3><p class="sm mut" style="margin:4px 0 10px">Revise, ajuste se quiser e escolha qual versão usar.</p>
+  <textarea id="mh_txt" style="min-height:200px">${esc(nv)}</textarea>
+  ${(j.mudancas||[]).length?`<p class="sm" style="font-weight:600;margin-top:10px">O que mudou</p><ul class="sm" style="margin:4px 0 0;padding-left:18px;line-height:1.6">${j.mudancas.slice(0,6).map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}
+  <details style="margin-top:10px"><summary class="sm mut" style="cursor:pointer">Ver o texto original</summary><div class="note" style="white-space:pre-wrap;margin-top:6px">${esc(txt)}</div></details>
+  <div class="btns"><button class="btn line" data-a="closeSheet">Manter o meu</button><button class="btn" style="flex:1" data-a="melhorarOk" data-id="${d.id}">Usar esta versão</button></div>`)}
+ catch(e){toast(e&&e.message&&e.message!=='vazio'?aiErr(e):'Não consegui melhorar agora. Tente de novo.')}
+ finally{const x=document.querySelector(`[data-a="melhorar"][data-id="${d.id}"]`);if(x){x.disabled=false;x.innerHTML=ic('spark')+' Melhorar com IA'}}};
+A.melhorarOk=d=>{const ta=$('#'+d.id),nv=$('#mh_txt');if(ta&&nv){ta.value=nv.value;ta.dispatchEvent(new Event('input',{bubbles:true}))}closeSheet();toast('Texto atualizado. Lembre de salvar.')};
 const NIVEIS_CARGO=['','Estágio','Trainee','Júnior','Pleno','Sênior','Especialista','Supervisão','Coordenação','Gerência'];
 let LID_UNDO=null;
 A.lidIA=async()=>{const cargo=val('l_cargo'),niv=val('l_niv'),dep=val('l_depto'),ing=val('l_ing'),fun=val('l_fun');if(!cargo)return toast('Informe o cargo para a IA sugerir.');
