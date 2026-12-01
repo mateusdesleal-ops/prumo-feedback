@@ -2708,7 +2708,7 @@ V.acompanhar=()=>{if(precisa())return {t:'Líderes abaixo de mim',h:carregando()
 A.abrirAlvo=async d=>{const {data,error}=await SB.from('app_state').select('data').eq('user_id',d.u).maybeSingle();
  if(error||!data||!data.data||!Object.keys(data.data).length)return toast(`${nomeMembro(d.u)} ainda não começou a usar o Prumo.`);
  if(!ALVO)MEU=S;ALVO={uid:d.u,nome:nomeMembro(d.u),base:data.data.ts||0};S=migrate(data.data);document.body.classList.add('modo-alvo');barraAlvo();stack.length=0;tab('home')};
-function barraAlvo(){document.getElementById('alvoBar')?.remove();if(!ALVO)return;const b=document.createElement('div');b.id='alvoBar';b.innerHTML=`<span>${ic('team')} Prumo de <b>${esc(ALVO.nome)}</b><small> · ver, comentar e editar</small></span><button data-a="sairAlvo">Voltar ao meu</button>`;document.body.appendChild(b);document.body.style.setProperty('--ab',b.offsetHeight+'px')}
+function barraAlvo(){document.getElementById('alvoBar')?.remove();if(!ALVO)return;const b=document.createElement('div');b.id='alvoBar';b.innerHTML=`<span>${ic('team')} Você está vendo o Prumo de <b>${esc(ALVO.nome)}</b><small> · não é o seu</small></span><button data-a="sairAlvo">Voltar ao meu Prumo</button>`;document.body.appendChild(b);document.body.style.setProperty('--ab',b.offsetHeight+'px')}
 A.sairAlvo=()=>{if(!ALVO)return;clearTimeout(saveT);S=MEU;MEU=null;ALVO=null;document.body.classList.remove('modo-alvo');barraAlvo();stack.length=0;tab('home')};
 
 /* salvar: no modo acompanhamento grava no Prumo da outra pessoa, sem sobrescrever o que ela acabou de mudar */
@@ -2817,6 +2817,15 @@ V.aprender=()=>{const ABAS=[['metodo','Método Prumo'],['academy','Academy'],['g
  return {t:'Aprender',h:`<div class="seg" style="margin-bottom:14px">${ABAS.map(a=>`<button class="${aprAba===a[0]?'on':''}" data-a="aprAba" data-x="${a[0]}">${a[1]}</button>`).join('')}</div>${inner.h}`}};
 A.aprAba=d=>{aprAba=d.x;render();scrollTo(0,0)};
 if(typeof AJUDA==='object'&&!AJUDA.aprender)AJUDA.aprender=['Aprender','Tudo para estudar num só lugar: o Método Prumo, as trilhas da Academy, o glossário, as ferramentas e os guias de situações.',['Troque de assunto pelas abas no topo.','O conteúdo é o mesmo de antes, só reunido.'],'Comece pela trilha do Método Prumo para devolutivas.'];
+
+/* ---------- modo acompanhamento: deixa claro de quem é o Prumo aberto ---------- */
+function alvoMarcar(){if(!ALVO||!MEU)return;const pn=(MEU.perfil&&MEU.perfil.nome)||'Você',an=ALVO.nome||'esta pessoa';
+ document.querySelectorAll('main h1,main h2,main .hello h2,main .hero h2').forEach(h=>{if(/^(Bom dia|Boa tarde|Boa noite)/.test(h.textContent.trim())&&!h.dataset.alvo){h.dataset.alvo=1;h.innerHTML=`Prumo de ${esc(an)}`}});
+ document.querySelectorAll('[data-v="perfil"]').forEach(b=>{if(b.dataset.alvo)return;b.dataset.alvo=1;b.removeAttribute('data-a');b.innerHTML=`${avatar(pn,28)}<span>${esc(pn)}<br><small>Acompanhando ${esc(an.split(' ')[0])}</small></span>`;b.title='Você está vendo o Prumo de '+an});
+ const ap=an.split(' ')[0];document.querySelectorAll('main *').forEach(el=>{if(el.children.length)return;const t=el.textContent.trim();if(/^você$/i.test(t))el.textContent=ap;else if(t==='Seus indicadores')el.textContent='Indicadores de '+ap;else if(/^Seus? /.test(t)&&el.closest('.sec,h3'))el.textContent=t.replace(/^Seus? /,'').replace(/^./,c=>c.toUpperCase())+' de '+ap});
+ const m=$('main');if(m&&!m.querySelector('.alvoaviso')&&(stack.length<=1)){m.insertAdjacentHTML('afterbegin',`<div class="note alvoaviso" style="margin:0 0 12px;border-left:4px solid #E8604C"><b>Você está vendo o Prumo de ${esc(an)}</b>, não o seu. Os liderados, feedbacks e registros desta tela são de ${esc(an.split(' ')[0])}. O que você editar fica marcado como editado por ${esc(pn.split(' ')[0])}. <button class="btn sm line" style="margin-left:6px" data-a="sairAlvo">Voltar ao meu Prumo</button></div>`)}}
+{const _r=render;render=function(...a){const r=_r.apply(this,a);if(ALVO)alvoMarcar();return r}}
+{const _a=A.abrirAlvo;A.abrirAlvo=async d=>{await _a(d);if(ALVO)toast('Você entrou no Prumo de '+(ALVO.nome||'outra pessoa'))}}
 
 }
 </script>
