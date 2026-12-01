@@ -440,3 +440,7 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .tag{align-self:flex-start;white-space:nowrap}
 .melh{display:flex;justify-content:flex-end;margin:-6px 0 10px}.melh .btn{min-height:32px;font-size:13px}
 .chip.add{border-style:dashed;color:var(--plum)}.chip.add svg.i{width:14px;height:14px;vertical-align:-2px}
+
+.compinfo{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--chip);border-left:4px solid var(--plum);font-size:14.5px;line-height:1.5;color:var(--ink);min-height:48px;display:flex;flex-direction:column;gap:3px}
+.compinfo b{color:var(--plum);font-size:15px}
+.compinfo .btn.sm{margin-top:6px;align-self:flex-start}
