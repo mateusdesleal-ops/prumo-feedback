@@ -12,8 +12,8 @@ V.fbNovo=p=>{if(!FB||p.reset!==undefined||(p.lid&&FB.lid!==p.lid&&!FB.id)){FB=fb
   <label class="f">Tipo de feedback${sel('f_tipo',TIPOS_FB,f.tipo)}</label>
   ${metCards(f.metodo)}
   ${fbCampos(f)}
-  <label class="f">Seu objetivo com a conversa<input id="f_obj" value="${esc(f.obj)}"></label>
-  <label class="f">Resultado esperado<input id="f_res" value="${esc(f.res)}"></label>
+  <label class="f">Seu objetivo com a conversa<textarea id="f_obj" rows="2" style="min-height:64px" placeholder="Um ou mais objetivos, um por linha">${esc(f.obj)}</textarea></label>
+  <label class="f">Resultado esperado<textarea id="f_res" rows="2" style="min-height:64px" placeholder="Um ou mais resultados, um por linha">${esc(f.res)}</textarea></label>
   <button class="btn full" data-a="fbStep" data-to="1">Continuar</button>`;
  if(f.step===1)h=`<h2>Tom da conversa</h2><p class="mut sm" style="margin:4px 0 14px">Metodologia: <b>${esc((METODOS.find(m=>m.id===f.metodo)||{n:f.metodo}).n)}</b> · <button class="btn sm ghost" style="padding:0 6px;min-height:0" data-a="fbStep" data-to="0">trocar</button></p>
   <p style="font-size:14px;font-weight:500;margin-bottom:6px">Tom</p>${chips('f_tom',TONS,[f.tom],1)}
