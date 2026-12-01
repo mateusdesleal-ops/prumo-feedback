@@ -152,7 +152,7 @@ A.casoBase=d=>{const c=casoBy({o:d.o,u:d.u,id:d.id});if(!c)return;const x=c.data
 {const _mg=menuGroups;menuGroups=()=>{const G=_mg(),it=[['team','Equipes e convites','equipes']];if(EQ.ok&&abaixoDeMim().length)it.push(['team','Acompanhar minha equipe','acompanhar']);if(EQ.ok&&orgsRH().length)it.push(['lib','Casos da equipe','casosEquipe']);if(EQ.ok&&EQ.orgs.length)it.push(['bell','Comentários','comentarios']);
  const i=G.findIndex(g=>g[0]==='Conta');G.splice(i<0?G.length:i,0,['Equipe',it]);return G}}
 async function eqAoEntrar(){BASE_TS=(S&&S.ts)||0;await eqCarregar(true);render();cmNovos();casosSync();
- const m=/^#entrar=([A-Za-z0-9]+)/.exec(location.hash||'');if(m){PEND_CODE=m[1].toUpperCase();go('equipes');eqEntrar(PEND_CODE)}}
+ const m=/^#entrar=([A-Za-z0-9]+)/.exec(location.hash||'');let cv=m?m[1]:null;try{if(!cv)cv=localStorage.getItem('prumo-convite');localStorage.removeItem('prumo-convite')}catch(e){}if(cv){PEND_CODE=cv.toUpperCase();go('equipes');eqEntrar(PEND_CODE)}}
 setInterval(()=>{if(USER&&!document.hidden)cmNovos()},120000);
 
 /* ================= Navegação =================

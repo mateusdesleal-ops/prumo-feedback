@@ -23,13 +23,13 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
 
 /* ---- login ---- */
 let authMode=location.hash==='#criar'?'criar':'entrar',authMsg='';
-function authView(){const c=sbReady();return `<div class="ob"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px"><a href="../" class="wmark" aria-label="Prumo Feedback, voltar ao site"><span class="wm" aria-hidden="true">${LOGO}</span><span aria-hidden="true">rumo <b>Feedback</b></span></a><p class="mut">Feedback, desenvolvimento e devolutivas</p>
+function authView(){const c=sbReady();return `<div class="ob"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px"><a href="../" class="wmark" aria-label="Prumo Feedback, voltar ao site"><span class="wm" aria-hidden="true">${LOGO}</span><span aria-hidden="true">rumo <b>Feedback</b></span></a><p class="mut">Feedback, desenvolvimento e devolutivas</p>${(()=>{const m=/^#entrar=([A-Za-z0-9]+)/.exec(location.hash||'');if(!m)return '';try{localStorage.setItem('prumo-convite',m[1])}catch(e){}return `<div class="card" style="border-left:4px solid var(--plum)"><b>Você recebeu um convite para uma equipe</b><p class="sm mut" style="margin-top:4px">Se ainda não tem conta, toque em <b>Criar conta</b>. Se já tem, é só entrar. Depois disso, o convite é aceito por aqui.</p><p class="sm" style="margin-top:8px"><a href="../" target="_blank" rel="noopener" style="color:var(--plum);font-weight:600">Conhecer o Prumo Feedback ›</a></p></div>`})()}
  ${!c?`<div class="card"><h3>Falta configurar</h3><p class="sm mut" style="margin-top:6px">Preencha o arquivo config.js com a URL e a chave pública do seu projeto Supabase.</p></div>`:`
  <div class="seg">${[['entrar','Entrar'],['criar','Criar conta']].map(x=>`<button class="${authMode===x[0]?'on':''}" data-a="authMode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>
  <label class="f">E-mail<input id="au_e" type="email" autocomplete="email"></label>
  <label class="f">Senha<input id="au_p" type="password" autocomplete="${authMode==='criar'?'new-password':'current-password'}" placeholder="${authMode==='criar'?'Mínimo de 6 caracteres':''}"></label>
  <button class="btn full" data-a="authGo">${authMode==='criar'?'Criar conta':'Entrar'}</button>
- ${authMode==='entrar'?`<button class="btn ghost full" data-a="authReset">Esqueci minha senha</button>`:''}
+ ${authMode==='entrar'?`<button class="btn ghost full" data-a="authReset">Esqueci minha senha</button>`:''}${/^#entrar=/.test(location.hash||'')?'':`<a href="../" class="sm mut" style="text-align:center;display:block">Conhecer o Prumo Feedback</a>`}
  <p class="sm" id="au_msg" role="status" style="min-height:20px;color:var(--acc)">${esc(authMsg)}</p>`}</div></div>`}
 A.authMode=d=>{authMode=d.m;authMsg='';$('#app').innerHTML=authView()};
 A.authGo=async(d,b)=>{const e=val('au_e'),p=val('au_p');if(!e||!p)return toast('Informe e-mail e senha.');b.disabled=true;b.innerHTML='<span class="spin"></span>';
