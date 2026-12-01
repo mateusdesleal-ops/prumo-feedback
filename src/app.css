@@ -462,3 +462,6 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .mprow button{border:0;cursor:pointer;font:inherit;color:inherit}.mprow button.on{outline:2px solid var(--plum);outline-offset:1px}
 .mprow>button{flex:1;display:grid;justify-items:center;gap:2px;padding:10px 2px;border-radius:12px;background:var(--chip)}.mprow>button:hover{background:color-mix(in srgb,var(--plum) 14%,var(--chip))}
 .mprow.sm>button{padding:6px 2px}.mprow>button.on{background:var(--plum);outline:0}.mprow>button.on b,.mprow>button.on small{color:#fff}
+
+.agic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}.agic svg{width:19px;height:19px}
+.agtp{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
