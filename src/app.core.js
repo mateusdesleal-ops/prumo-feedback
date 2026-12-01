@@ -54,7 +54,7 @@ const ativos=()=>S.lid.filter(l=>l.status==='ativo');
 
 /* ---------- interface ---------- */
 let stack=[{v:'home',p:{}}],curTab='home';
-const tabsAtuais=()=>{const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.length===1&&p[0]==='rh'?TABS.map(t=>t[0]==='team'?['devs','Devolutivas','user']:t[0]==='mentor'?['mentor','Mentor RH','mentor']:t[0]==='simula'?['simula','Treinar devolutiva','sim']:t):TABS};
+const tabsAtuais=()=>{const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.length===1&&p[0]==='rh'?TABS.map(t=>t[0]==='team'?['devs','Devolutivas','user']:t[0]==='mentor'?['mentor','Mentor RH','mentor']:t[0]==='simula'?['simula','Treinar devolutiva','sim']:t):TABS.map(t=>t[0]==='team'?['team','Liderados','team']:t[0]==='simula'?['simula','Treinar conversa','sim']:t)};
 const TABS=[['home','Início','home'],['team','Equipe','team'],['mentor','Mentor','mentor'],['simula','Simulador','sim'],['more','Mais','more']];
 const V={},A={};
 function go(v,p={}){stack.push({v,p});render();scrollTo(0,0)}

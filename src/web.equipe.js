@@ -69,8 +69,8 @@ A.eqEntrarOk=async d=>{const {error}=await SB.rpc('entrar_equipe',{p_code:d.c,p_
  PEND_CODE=null;closeSheet();await eqCarregar(true);if(location.hash.startsWith('#entrar='))history.replaceState(null,'',location.pathname);toast(d.r?'Você entrou na equipe e a hierarquia já foi ajustada.':'Você entrou na equipe. O dono vai indicar quem é o seu gestor.');casosSync();go('equipes')};
 
 /* ---------- tela: acompanhar quem está abaixo de mim ---------- */
-V.acompanhar=()=>{if(precisa())return {t:'Acompanhar equipe',h:carregando()};const L=abaixoDeMim();
- return {t:'Acompanhar equipe',h:L.length?`<p class="sm mut" style="margin-bottom:10px">Você pode ver, comentar e editar o Prumo de quem está abaixo de você.</p><div class="list">${L.map(m=>`<button class="row" data-a="abrirAlvo" data-u="${m.user_id}">${avatar(m.nome||'?',40)}<span class="grow"><b style="font-weight:600">${esc(m.nome||m.email)}</b><br><span class="xs mut">${m.papel==='rh'?'RH':'Líder'} · ${m.direto?'responde a você':'via '+esc(nomeMembro(m.via))}</span></span>${ic('chev')}</button>`).join('')}</div>`
+V.acompanhar=()=>{if(precisa())return {t:'Líderes abaixo de mim',h:carregando()};const L=abaixoDeMim();
+ return {t:'Líderes abaixo de mim',h:L.length?`<p class="sm mut" style="margin-bottom:10px">Você pode ver, comentar e editar o Prumo de quem está abaixo de você.</p><div class="list">${L.map(m=>`<button class="row" data-a="abrirAlvo" data-u="${m.user_id}">${avatar(m.nome||'?',40)}<span class="grow"><b style="font-weight:600">${esc(m.nome||m.email)}</b><br><span class="xs mut">${m.papel==='rh'?'RH':'Líder'} · ${m.direto?'responde a você':'via '+esc(nomeMembro(m.via))}</span></span>${ic('chev')}</button>`).join('')}</div>`
   :empty('team','Ninguém está abaixo de você ainda.',`<button class="btn" style="margin-top:12px" data-a="go" data-v="equipes">Ver equipes</button>`)}};
 A.abrirAlvo=async d=>{const {data,error}=await SB.from('app_state').select('data').eq('user_id',d.u).maybeSingle();
  if(error||!data||!data.data||!Object.keys(data.data).length)return toast(`${nomeMembro(d.u)} ainda não começou a usar o Prumo.`);
@@ -149,7 +149,7 @@ V.casoVer=p=>{const c=casoBy(p);if(!c){if(!CASOS_OK){casosCarregar().then(()=>re
 A.casoBase=d=>{const c=casoBy({o:d.o,u:d.u,id:d.id});if(!c)return;const x=c.data;DV=devNew();Object.assign(DV,{vaga:x.vaga||'',etapa:x.etapa||DV.etapa,decisao:x.decisao||'etapa',etapas:[...(x.etapas||[])],tipo:x.tipo||DV.tipo,crit:(x.crit||[]).filter(k=>k.n).map(k=>({...k,obs:'',res:'',ev:''}))});if(!DV.crit.length)DV.crit=devNew().crit;go('devNovo');toast('Critérios copiados. Preencha o que foi observado neste candidato.')};
 
 /* ---------- menu e entrada por link ---------- */
-{const _mg=menuGroups;menuGroups=()=>{const G=_mg(),it=[['team','Equipes e convites','equipes']];if(EQ.ok&&abaixoDeMim().length)it.push(['team','Acompanhar minha equipe','acompanhar']);if(EQ.ok&&orgsRH().length)it.push(['lib','Casos da equipe','casosEquipe']);if(EQ.ok&&EQ.orgs.length)it.push(['bell','Comentários','comentarios']);
+{const _mg=menuGroups;menuGroups=()=>{const G=_mg(),it=[['team','Equipes no Prumo','equipes']];if(EQ.ok&&abaixoDeMim().length)it.push(['team','Líderes abaixo de mim','acompanhar']);if(EQ.ok&&orgsRH().length)it.push(['lib','Casos da equipe','casosEquipe']);if(EQ.ok&&EQ.orgs.length)it.push(['bell','Comentários','comentarios']);
  const i=G.findIndex(g=>g[0]==='Conta');G.splice(i<0?G.length:i,0,['Equipe',it]);return G}}
 async function eqAoEntrar(){BASE_TS=(S&&S.ts)||0;await eqCarregar(true);render();cmNovos();casosSync();
  const m=/^#entrar=([A-Za-z0-9]+)/.exec(location.hash||'');let cv=m?m[1]:null;try{if(!cv)cv=localStorage.getItem('prumo-convite');localStorage.removeItem('prumo-convite')}catch(e){}if(cv){PEND_CODE=cv.toUpperCase();go('equipes');eqEntrar(PEND_CODE)}}
@@ -175,12 +175,12 @@ function navRestaurar(){if(/^#(lider|rh|ambos|entrar=)/.test(location.hash||''))
   if(n.fb&&typeof FB!=='undefined')FB=n.fb;if(n.dv&&typeof DV!=='undefined')DV=n.dv;
   NAV_REST=true;stack=n.stack;curTab=n.tab||'home';NAV_IDX=n.idx||0;render();NAV_REST=false;navMarcar();requestAnimationFrame(()=>setTimeout(()=>scrollTo(0,n.y||0),60))}catch(e){navMarcar()}}
 
-/* ---------- menu enxuto na visão só RH ---------- */
-{const _mg=menuGroups;menuGroups=()=>{const G=_mg();if(!soRH())return G;const fora=new Set(['simula','agenda','diario','situacoes','metodo','glossario','academy','biblioteca']);
+/* ---------- menu enxuto: Aprender reúne o conteúdo; RH sem rotina de líder ---------- */
+{const _mg=menuGroups;menuGroups=()=>{const G=_mg(),rh=soRH();const fora=new Set(['metodo','glossario','academy','biblioteca','situacoes','voz',...(rh?['simula','agenda','diario']:[])]);
  const R=G.map(([n,it])=>[n,it.filter(i=>!fora.has(i[2]))]);const d=R.find(g=>g[0]==='Desenvolvimento');if(d)d[1].unshift(['acad','Aprender','aprender']);return R.filter(g=>g[1].length)}}
 let aprAba='metodo';
-V.aprender=()=>{const ABAS=[['metodo','Método Prumo'],['academy','Academy'],['glossario','Guia e glossário'],['biblioteca','Ferramentas']];if(!ABAS.some(a=>a[0]===aprAba))aprAba='metodo';
+V.aprender=()=>{const ABAS=[['metodo','Método Prumo'],['academy','Academy'],['glossario','Guia e glossário'],['biblioteca','Ferramentas'],...(soRH()?[]:[['situacoes','Situações']])];if(!ABAS.some(a=>a[0]===aprAba))aprAba='metodo';
  let inner={h:''};try{inner=V[aprAba]({})||{h:''}}catch(e){}
  return {t:'Aprender',h:`<div class="seg" style="margin-bottom:14px">${ABAS.map(a=>`<button class="${aprAba===a[0]?'on':''}" data-a="aprAba" data-x="${a[0]}">${a[1]}</button>`).join('')}</div>${inner.h}`}};
 A.aprAba=d=>{aprAba=d.x;render();scrollTo(0,0)};
-if(typeof AJUDA==='object'&&!AJUDA.aprender)AJUDA.aprender=['Aprender','Tudo para estudar num só lugar: o Método Prumo, as trilhas da Academy, o glossário e as ferramentas de R&S.',['Troque de assunto pelas abas no topo.','O conteúdo é o mesmo de antes, só reunido.'],'Comece pela trilha do Método Prumo para devolutivas.'];
+if(typeof AJUDA==='object'&&!AJUDA.aprender)AJUDA.aprender=['Aprender','Tudo para estudar num só lugar: o Método Prumo, as trilhas da Academy, o glossário, as ferramentas e os guias de situações.',['Troque de assunto pelas abas no topo.','O conteúdo é o mesmo de antes, só reunido.'],'Comece pela trilha do Método Prumo para devolutivas.'];

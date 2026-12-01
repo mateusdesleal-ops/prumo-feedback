@@ -18,7 +18,7 @@ let SC={cen:'',pers:'',nivel:'intermediario',modo:'voz',dur:5};
 A.emBreve=()=>sheet(`<span class="tag w">Em breve</span><h2 style="margin-top:8px">Videochamada com avatar</h2><p class="mut" style="margin-top:8px;line-height:1.6">Em breve você poderá treinar olhando para um avatar realista, com expressões e sincronização labial. Por enquanto, os treinos são por chamada de voz, com transcrição completa e o mesmo relatório.</p><div class="btns"><button class="btn full" data-a="closeSheet">Continuar com voz</button></div>`);
 let simCat='Todos';
 V.simula=()=>{const CV=cenAll().filter(c=>c.custom||visivel(c));if(!temRH()&&CAT_RH.includes(simCat))simCat='Todos';const cats=['Todos',...new Set(CV.filter(c=>!c.custom).map(c=>c.cat))],L=CV.filter(c=>simCat==='Todos'||c.cat===simCat||(simCat==='Personalizados'&&c.custom));
- return {t:'Prumo Simula',act:`<button class="ib" data-a="go" data-v="simHist" aria-label="Histórico">${ic('chart')}</button>`,h:`
+ return {t:soRH()?'Treinar devolutiva':'Treinar conversa',act:`<button class="ib" data-a="go" data-v="simHist" aria-label="Histórico">${ic('chart')}</button>`,h:`
  <div class="hello" style="padding:16px"><span class="lg">${LOGO}</span><h2 style="font-size:20px">${soRH()?'Treine a devolutiva e a entrevista antes':'Pratique a conversa antes que ela aconteça'}</h2><p class="mut sm" style="margin-top:4px">Chamada de voz com personagens que reagem ao que você diz. Videochamada em breve.</p>
  <div style="display:flex;gap:16px;margin-top:12px;font-size:13.5px"><span>Voz: <b>${ACESSO_LIVRE?'liberada para teste':Math.max(0,saldo('voz'))+' min'}</b></span><span>Vídeo: <b>em breve</b></span></div></div>
  <div class="sec"><h3>Personagens</h3></div>
