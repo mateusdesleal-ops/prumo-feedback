@@ -37,7 +37,7 @@ const CEN=[
  ['retorno-fb','Retorno de feedback anterior','Feedback','Há um mês vocês combinaram melhorias na organização das tarefas.','Avaliar a evolução e ajustar o plano.','lucas','Você melhorou em parte e quer que isso seja reconhecido.']
 ].map(c=>({id:c[0],titulo:c[1],cat:c[2],contexto:c[3],objetivo:c[4],pers:c[5],papel:c[6]}));
 const CRIT=[['clareza','Clareza e objetividade',15],['escuta','Escuta ativa',15],['assertividade','Assertividade',15],['empatia','Empatia verbal demonstrada',15],['estrutura','Estrutura',15],['solucoes','Orientação para soluções',15],['encerramento','Encerramento e compromissos',10]];
-const COMPET=['Comunicação','Feedback','Conflitos','Delegação','Escuta','Desempenho','Motivação','Decisão'];
+const COMPET=['Comunicação','Trabalho em equipe','Organização','Foco em resultado','Resolução de problemas','Proatividade','Aprendizado contínuo','Relacionamento com clientes'];
 const DESAFIOS=['Dar feedbacks difíceis','Lidar com resistência','Delegar sem perder o controle','Motivar a equipe','Gerir conflitos','Organizar a rotina','Liderar antigos colegas','Cobrar resultados'];
 /* FASE DE TESTES: com ACESSO_LIVRE=true ninguém esbarra em limite de plano (liderados, minutos de voz, mensagens do Mentor).
    Toda a estrutura de planos continua pronta: no lançamento, basta mudar para false. O vídeo segue "em breve" nos dois casos. */
