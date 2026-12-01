@@ -679,7 +679,7 @@ const ativos=()=>S.lid.filter(l=>l.status==='ativo');
 
 /* ---------- interface ---------- */
 let stack=[{v:'home',p:{}}],curTab='home';
-const tabsAtuais=()=>{const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.length===1&&p[0]==='rh'?TABS.map(t=>t[0]==='team'?['devs','Devolutivas','user']:t[0]==='mentor'?['mentor','Mentor RH','mentor']:t):TABS};
+const tabsAtuais=()=>{const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.length===1&&p[0]==='rh'?TABS.map(t=>t[0]==='team'?['devs','Devolutivas','user']:t[0]==='mentor'?['mentor','Mentor RH','mentor']:t[0]==='simula'?['simula','Treinar devolutiva','sim']:t):TABS};
 const TABS=[['home','Início','home'],['team','Equipe','team'],['mentor','Mentor','mentor'],['simula','Simulador','sim'],['more','Mais','more']];
 const V={},A={};
 function go(v,p={}){stack.push({v,p});render();scrollTo(0,0)}
@@ -2807,6 +2807,16 @@ function navRestaurar(){if(/^#(lider|rh|ambos|entrar=)/.test(location.hash||''))
  try{const n=JSON.parse(NAV_INI||'null');NAV_INI=null;if(!n||!USER||n.uid!==USER.id||!Array.isArray(n.stack)||!n.stack.length||!n.stack.every(x=>x&&V[x.v]))return navMarcar();
   if(n.fb&&typeof FB!=='undefined')FB=n.fb;if(n.dv&&typeof DV!=='undefined')DV=n.dv;
   NAV_REST=true;stack=n.stack;curTab=n.tab||'home';NAV_IDX=n.idx||0;render();NAV_REST=false;navMarcar();requestAnimationFrame(()=>setTimeout(()=>scrollTo(0,n.y||0),60))}catch(e){navMarcar()}}
+
+/* ---------- menu enxuto na visão só RH ---------- */
+{const _mg=menuGroups;menuGroups=()=>{const G=_mg();if(!soRH())return G;const fora=new Set(['simula','agenda','diario','situacoes','metodo','glossario','academy','biblioteca']);
+ const R=G.map(([n,it])=>[n,it.filter(i=>!fora.has(i[2]))]);const d=R.find(g=>g[0]==='Desenvolvimento');if(d)d[1].unshift(['acad','Aprender','aprender']);return R.filter(g=>g[1].length)}}
+let aprAba='metodo';
+V.aprender=()=>{const ABAS=[['metodo','Método Prumo'],['academy','Academy'],['glossario','Guia e glossário'],['biblioteca','Ferramentas']];if(!ABAS.some(a=>a[0]===aprAba))aprAba='metodo';
+ let inner={h:''};try{inner=V[aprAba]({})||{h:''}}catch(e){}
+ return {t:'Aprender',h:`<div class="seg" style="margin-bottom:14px">${ABAS.map(a=>`<button class="${aprAba===a[0]?'on':''}" data-a="aprAba" data-x="${a[0]}">${a[1]}</button>`).join('')}</div>${inner.h}`}};
+A.aprAba=d=>{aprAba=d.x;render();scrollTo(0,0)};
+if(typeof AJUDA==='object'&&!AJUDA.aprender)AJUDA.aprender=['Aprender','Tudo para estudar num só lugar: o Método Prumo, as trilhas da Academy, o glossário e as ferramentas de R&S.',['Troque de assunto pelas abas no topo.','O conteúdo é o mesmo de antes, só reunido.'],'Comece pela trilha do Método Prumo para devolutivas.'];
 
 }
 </script>
