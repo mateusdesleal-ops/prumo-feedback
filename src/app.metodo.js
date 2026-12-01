@@ -54,7 +54,7 @@ V.metodo=p=>{const v=p.vv||(soRH()?'rh':temRH()&&!temLider()?'rh':'lider'),ambos
 A.metodoVis=d=>{const t=stack[stack.length-1];if(t&&t.v==='metodo'){t.p={...(t.p||{}),vv:d.vv};render()}else go('metodo',{vv:d.vv})};
 
 /* ---------- feedback: método padrão, etapa P e roteiro estruturado ---------- */
-METODOS.unshift({id:'Prumo',n:'Método Prumo (recomendado)',d:'Pensar antes, Relatar o fato, Unir perspectivas, Mudança combinada e Observar'});
+METODOS.unshift({id:'Prumo',n:'Método Prumo (recomendado)',d:'Pensar antes, Relatar o fato, Unir perspectivas, Mudança combinada e Observar',ex:'Você revisa o que é fato e o que é interpretação, relata o ocorrido sem rótulos, ouve a visão da pessoa, combinam juntos a mudança e você acompanha.'});
 function pensRevHtml(r){if(!r)return '';const loc=r.arm||[];
  return `<div class="mprev">${loc.length?`<p class="sm" style="font-weight:600">Armadilhas de pensamento encontradas</p>${loc.map(a=>`<p class="sm" style="margin-top:6px"><span class="tag w">${esc(a.n)}</span> <i>"${esc(a.trecho)}"</i><br><span class="mut">${esc(a.q)}</span></p>`).join('')}`:'<p class="sm">Nenhuma armadilha óbvia de pensamento. Bom ponto de partida.</p>'}
  ${r.fatos&&r.fatos.length?`<p class="sm" style="font-weight:600;margin-top:10px">Fatos (pode dizer)</p><ul class="sm" style="margin:4px 0 0;padding-left:18px">${r.fatos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
@@ -62,7 +62,7 @@ function pensRevHtml(r){if(!r)return '';const loc=r.arm||[];
  ${r.alt?`<p class="sm" style="font-weight:600;margin-top:10px">Um jeito mais equilibrado de pensar</p><p class="sm">${esc(r.alt)}</p>`:''}
  ${r.pronto?`<p class="sm" style="margin-top:10px;padding:8px 10px;border-radius:10px;background:${r.pronto==='esperar'?'color-mix(in srgb,var(--coral) 14%,transparent)':'color-mix(in srgb,var(--teal) 14%,transparent)'}"><b>${r.pronto==='esperar'?'Talvez seja melhor esperar um pouco.':'Você parece pronto para conversar.'}</b> ${esc(r.motivo||'')}</p>`:''}</div>`}
 {const _v=V.fbNovo;V.fbNovo=p=>{const r=_v(p),f=FB;
- if(f.step===0){const pan=`<div class="card mp" style="margin:4px 0 14px"><div class="mphd">${mpLetra('P')}<span><b>Pensar antes</b><br><span class="sm mut">Etapa 1 do Método Prumo · só você vê</span></span></div>
+ if(f.step===0&&f.metodo==='Prumo'){const pan=`<div class="card mp" style="margin:4px 0 14px"><div class="mphd">${mpLetra('P')}<span><b>Pensar antes</b><br><span class="sm mut">Etapa 1 do Método Prumo · só você vê</span></span></div>
   <label class="f" style="margin-top:10px">O que você está pensando sobre essa pessoa e a situação?<textarea id="f_pens" placeholder="Escreva sem filtro. Ex.: Ele não se importa com a equipe, sempre chega atrasado.">${esc(f.pens||'')}</textarea></label>
   <p class="sm" style="font-weight:500;margin-bottom:6px">Como você está se sentindo agora?</p>${chips('f_emo',EMOS,[f.emo],1)}
   <div id="f_pensOut">${pensRevHtml(f.pensRev)}</div>
@@ -124,3 +124,6 @@ Object.assign(GLOSS,{
  'Questionamento socrático':{t:'Questionamento socrático',o:'Fazer perguntas abertas que ajudam a pessoa a examinar a situação e chegar às próprias conclusões, em vez de receber a resposta pronta.',q:'Na etapa U do Método Prumo.',e:'"O que estava acontecendo naquele momento?" · "O que você faria diferente?"'},
  'Vieses do avaliador':{t:'Vieses do avaliador',o:'Distorções comuns de julgamento em seleção, como efeito halo, primeira impressão, similaridade, contraste e confirmação.',q:'Na etapa P do Método Prumo, antes de redigir a devolutiva.',e:'Reprovar por "não ter perfil" depois de uma primeira impressão ruim, sem evidência nos critérios.'}});
 GL_LIDER.unshift('Método Prumo','Armadilha de pensamento','Questionamento socrático');GL_RH.unshift('Método Prumo','Vieses do avaliador');
+
+fbPrompt=(o=>()=>{const p=o(),f=FB,x=f.mx||{},c=fbCfg(f.metodo),L=[...(c.x0||[]),...(c.x||[])].filter(([k])=>x[k]).map(([k,l])=>l.split(':')[0]+': '+x[k]);
+ return L.length?p+`\n\nInformações próprias da metodologia ${f.metodo} (use-as na estrutura do roteiro):\n`+L.join('\n'):p})(fbPrompt);

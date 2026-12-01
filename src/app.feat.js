@@ -1,7 +1,7 @@
 A.goPlanos=()=>{closeSheet();go('assinatura')};
 /* ---------- feedback ---------- */
 let FB=null;
-const fbNew=lid=>({id:null,lid:lid||'',anon:!lid&&false,tipo:'Desenvolvimento',sit:'',comp:'',imp:'',obj:'',res:'',metodo:'Prumo',tom:'Firme e respeitoso',texto:'',step:0,pens:'',emo:'',pensRev:null});
+const fbNew=lid=>({id:null,lid:lid||'',anon:!lid&&false,tipo:'Desenvolvimento',sit:'',comp:'',imp:'',obj:'',res:'',metodo:'Prumo',tom:'Firme e respeitoso',texto:'',step:0,pens:'',emo:'',pensRev:null,mx:{}});
 V.feedbacks=()=>{const L=S.ev.filter(e=>e.tipo==='feedback').sort((a,b)=>b.data.localeCompare(a.data));return {t:'Feedbacks',act:`<button class="ib" data-a="go" data-v="fbNovo" aria-label="Novo feedback">${ic('plus')}</button>`,h:
  L.length?`<div class="list">${L.map(e=>`<button class="row" data-a="go" data-v="fbVer" data-id="${e.id}"><span class="grow"><b style="font-weight:600">${esc(e.titulo)}</b><br><span class="sm mut">${esc(lidN(e.lid)||'Modo anônimo')} · ${esc(fd(e.data))} · ${esc(e.metodo||'')}</span></span><span class="tag ${e.status==='realizado'?'o':'w'}">${esc(e.status)}</span></button>`).join('')}</div>`:empty('fb','Nenhum feedback ainda.',`<button class="btn" style="margin-top:12px" data-a="go" data-v="fbNovo">Preparar feedback</button>`)}};
 V.fbNovo=p=>{if(!FB||p.reset!==undefined||(p.lid&&FB.lid!==p.lid&&!FB.id)){FB=fbNew(p.lid);delete p.reset}if(p.id&&FB.id!==p.id){const e=S.ev.find(x=>x.id===p.id);FB={...fbNew(),...e.fb,id:e.id,texto:e.texto,step:2}}
@@ -10,13 +10,12 @@ V.fbNovo=p=>{if(!FB||p.reset!==undefined||(p.lid&&FB.lid!==p.lid&&!FB.id)){FB=fb
  if(f.step===0)h=`<h2>Para quem é o feedback?</h2><p class="mut sm" style="margin-bottom:14px">No modo anônimo, nada é vinculado a um liderado.</p>
   <label class="f">Liderado${lidSel('f_lid',f.anon?'__anon':f.lid,[['','Selecione'],['__anon','Modo anônimo']])}</label>
   <label class="f">Tipo de feedback${sel('f_tipo',TIPOS_FB,f.tipo)}</label>
-  <label class="f">Situação (quando e onde)<textarea id="f_sit" placeholder="Ex.: Na reunião de planejamento de segunda-feira">${esc(f.sit)}</textarea></label>
-  <label class="f">Comportamento observável<textarea id="f_comp" placeholder="O que a pessoa fez ou disse, sem julgamentos">${esc(f.comp)}</textarea></label>
-  <label class="f">Impacto<textarea id="f_imp" placeholder="Consequência concreta para o trabalho, a equipe ou o cliente">${esc(f.imp)}</textarea></label>
+  ${metCards(f.metodo)}
+  ${fbCampos(f)}
   <label class="f">Seu objetivo com a conversa<input id="f_obj" value="${esc(f.obj)}"></label>
   <label class="f">Resultado esperado<input id="f_res" value="${esc(f.res)}"></label>
   <button class="btn full" data-a="fbStep" data-to="1">Continuar</button>`;
- if(f.step===1)h=`<h2>Metodologia e tom</h2><div class="list" style="margin:12px 0">${METODOS.map(m=>`<label class="row" style="cursor:pointer"><input type="radio" name="f_met" value="${m.id}" ${f.metodo===m.id?'checked':''} style="width:20px;min-height:20px;flex:none"><span class="grow"><b style="font-weight:600">${m.n}</b><br><span class="sm mut">${m.d}</span></span></label>`).join('')}</div>
+ if(f.step===1)h=`<h2>Tom da conversa</h2><p class="mut sm" style="margin:4px 0 14px">Metodologia: <b>${esc((METODOS.find(m=>m.id===f.metodo)||{n:f.metodo}).n)}</b> · <button class="btn sm ghost" style="padding:0 6px;min-height:0" data-a="fbStep" data-to="0">trocar</button></p>
   <p style="font-size:14px;font-weight:500;margin-bottom:6px">Tom</p>${chips('f_tom',TONS,[f.tom],1)}
   <div class="btns"><button class="btn line" data-a="fbStep" data-to="0">Voltar</button><button class="btn gold" style="flex:1" data-a="fbGerar">${ic('spark')} Gerar com IA</button></div>
   <button class="btn ghost full" style="margin-top:8px" data-a="fbManual">Escrever manualmente</button>`;
@@ -31,7 +30,7 @@ V.fbNovo=p=>{if(!FB||p.reset!==undefined||(p.lid&&FB.lid!==p.lid&&!FB.id)){FB=fb
   <div class="btns"><button class="btn line" style="flex:1" data-a="fbSalvar" data-st="rascunho">Salvar rascunho</button><button class="btn" style="flex:1" data-a="fbSalvar" data-st="realizado">Registrar realização</button></div>
   <p class="note">O Prumo nunca envia feedbacks a ninguém. Revise e conduza a conversa você mesmo. Depois de salvar, você pode gerar o PDF do roteiro e um resumo da conversa para entregar ao liderado.</p>`;
  return {t:'Preparar feedback',h:steps+h}};
-function fbRead(){const f=FB;if(f.step===0){const l=val('f_lid');f.anon=l==='__anon';f.lid=f.anon?'':l;f.tipo=val('f_tipo');f.sit=val('f_sit');f.comp=val('f_comp');f.imp=val('f_imp');f.obj=val('f_obj');f.res=val('f_res')}
+function fbRead(){const f=FB;if(f.step===0){const l=val('f_lid');f.anon=l==='__anon';f.lid=f.anon?'':l;f.tipo=val('f_tipo');f.sit=val('f_sit');f.comp=val('f_comp');f.imp=val('f_imp');f.obj=val('f_obj');f.res=val('f_res');f.mx=f.mx||{};document.querySelectorAll('[data-mx]').forEach(e=>f.mx[e.dataset.mx]=e.value)}
  if(f.step===1){const r=document.querySelector('input[name=f_met]:checked');if(r)f.metodo=r.value;const t=chipsVal('f_tom');if(t[0])f.tom=t[0]}if(f.step===2){f.texto=val('f_txt');f.retorno=val('f_ret');f.acomp=val('f_ac')}}
 A.fbStep=d=>{fbRead();if(FB.step===0&&+d.to>0&&(!FB.comp||(!FB.lid&&!FB.anon)))return toast('Selecione o liderado (ou modo anônimo) e descreva o comportamento.');FB.step=+d.to;render()};
 A.fbManual=()=>{fbRead();if(!FB.texto)FB.texto=`Abertura:\n\n${FB.sit?FB.sit+', ':''}observei que ${FB.comp}.\n\nImpacto:\n${FB.imp}\n\nPergunta:\nComo você enxerga essa situação?\n\nPróximos passos:\n\nEncerramento:\n`;FB.step=2;render()};
@@ -40,7 +39,7 @@ A.fbGerar=async()=>{fbRead();if(FB.step!==2){FB.step=2;render()}const ta=$('#f_t
 A.fbResumir=async()=>{fbRead();if(!FB.texto)return;const ta=$('#f_txt'),out=$('#fbOut');ta.style.display='none';out.style.display='block';const t=await streamInto(out,`${ETICA}\n\nResuma este roteiro de feedback em no máximo 6 linhas, mantendo abertura, fato, pergunta e próximo passo:\n\n${FB.texto}`,{tier:'quick'});out.style.display='none';ta.style.display='block';if(t){FB.texto=t;ta.value=t}};
 A.fbCopy=()=>{fbRead();copy(FB.texto)};
 A.fbSalvar=d=>{fbRead();const f=FB;if(!f.texto)return toast('Escreva ou gere o roteiro antes de salvar.');
- const o={tipo:'feedback',lid:f.lid||null,data:hoje(),titulo:`${f.tipo}: ${f.comp.slice(0,60)}`,texto:f.texto,status:d.st,metodo:f.metodo,acomp:d.st==='realizado'?f.acomp:'',retorno:f.retorno,fb:{lid:f.lid,anon:f.anon,tipo:f.tipo,sit:f.sit,comp:f.comp,imp:f.imp,obj:f.obj,res:f.res,metodo:f.metodo,tom:f.tom,acomp:f.acomp,cmp:val('f_cmp')||((f.id&&(S.ev.find(x=>x.id===f.id)||{}).fb)||{}).cmp||''}};
+ const o={tipo:'feedback',lid:f.lid||null,data:hoje(),titulo:`${f.tipo}: ${f.comp.slice(0,60)}`,texto:f.texto,status:d.st,metodo:f.metodo,acomp:d.st==='realizado'?f.acomp:'',retorno:f.retorno,fb:{lid:f.lid,anon:f.anon,tipo:f.tipo,sit:f.sit,comp:f.comp,imp:f.imp,obj:f.obj,res:f.res,mx:f.mx||{},metodo:f.metodo,tom:f.tom,acomp:f.acomp,cmp:val('f_cmp')||((f.id&&(S.ev.find(x=>x.id===f.id)||{}).fb)||{}).cmp||''}};
  if(f.id)Object.assign(S.ev.find(x=>x.id===f.id),o);else S.ev.push({id:nid(),...o});
  const c=val('f_cmp');if(c)S.ev.push({id:nid(),tipo:'compromisso',lid:f.lid||null,data:hoje(),prazo:f.acomp||addD(14),titulo:c,texto:'Combinado no feedback: '+o.titulo,status:'pendente'});
  save();FB=null;toast(d.st==='realizado'?'Feedback registrado e acompanhamento agendado':'Rascunho salvo');back()};
@@ -270,7 +269,22 @@ const MOD_INFO={
  'Carreira':{d:'45 a 60 min',f:'1 ou 2 vezes por ano',q:'Para falar das aspirações da pessoa e dos próximos passos, com honestidade sobre o que é possível.',p:'Onde quer chegar · O que é possível aqui · O que desenvolver para isso'},
  'Retorno de feedback':{d:'20 a 30 min',f:'2 a 4 semanas após um feedback',q:'Para verificar se o combinado num feedback anterior está acontecendo e reconhecer a evolução.',p:'O que foi combinado · O que mudou (com exemplos) · Reconhecimento · Ajustes'},
  'Alinhamento':{d:'30 min',f:'quando há ruído ou mudança',q:'Quando há ruído, mudança de prioridade ou de responsabilidade: deixar claro o que se espera de cada um.',p:'O que mudou · O que se espera de cada lado · Combinados e próximos passos'}};
-function modCards(cur){cur=cur||'Mensal';return `<div class="f" style="margin-bottom:14px"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">Modelo ${infoBtn('1:1')}</span>
+function modCards(cur){cur=cur||'Mensal';return `<div class="f" style="margin-bottom:14px;display:grid"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">Modelo ${infoBtn('1:1')}</span>
  <span class="hint" style="margin:2px 0 8px">Cada modelo tem um foco diferente. Toque para escolher.</span><input type="hidden" id="r_mod" value="${esc(cur)}">
  <div class="modgrid">${MODELOS_1A1.map(m=>{const i=MOD_INFO[m]||{};return `<button type="button" class="modc ${m===cur?'on':''}" data-a="modEsc" data-m="${esc(m)}"><span class="modt"><b>${esc(m)}</b><span class="tag">${esc(i.d||'')}</span></span><span class="modf">${esc(i.f||'')}</span><span class="modq">${esc(i.q||'')}</span><span class="modp"><b>Pauta típica:</b> ${esc(i.p||'')}</span></button>`}).join('')}</div></div>`}
 A.modEsc=d=>{const h=$('#r_mod');if(h)h.value=d.m;document.querySelectorAll('.modc').forEach(b=>b.classList.toggle('on',b.dataset.m===d.m))};
+
+const FB_CAMPOS={
+ _:{sit:['Situação (quando e onde)','Ex.: Na reunião de planejamento de segunda-feira'],comp:['Comportamento observável','O que a pessoa fez ou disse, sem julgamentos'],imp:['Impacto','Consequência concreta para o trabalho, a equipe ou o cliente']},
+ SBI:{sit:['Situation · Situação (quando e onde)','Ex.: Na reunião de planejamento de segunda-feira'],comp:['Behavior · Comportamento observável','O que a pessoa fez ou disse, sem julgamentos'],imp:['Impact · Impacto','Consequência concreta para o trabalho, a equipe ou o cliente']},
+ CNV:{sit:['Quando e onde','Ex.: Na reunião de segunda-feira'],comp:['Observação: o que a pessoa fez ou disse','Como uma câmera gravaria, sem avaliar'],imp:null,x:[['sent','Sentimento: como você se sentiu','Ex.: preocupado, frustrado, inseguro'],['nec','Necessidade: o que é importante para você ou para a equipe','Ex.: previsibilidade nas entregas, respeito aos combinados'],['ped','Pedido: o que você vai pedir, de forma concreta e negociável','Ex.: Você pode me avisar até quarta se houver algum atraso?']]},
+ Feedforward:{sit:['Contexto (quando e onde)','Ex.: Nas últimas reuniões de equipe'],comp:['O que aconteceu','Só como ponto de partida: a conversa vai focar no futuro'],imp:['Por que isso importa','O que muda para a pessoa, a equipe ou o cliente'],x:[['fut','O que você quer ver daqui para frente','Ex.: que as discordâncias sejam trazidas numa conversa individual'],['sug','Sugestões que você pode oferecer','Ideias práticas para a próxima vez']]},
+ GROW:{x0:[['goal','Objetivo (Goal): onde vocês querem chegar','Ex.: entregar os relatórios no prazo todas as semanas']],sit:['Realidade: quando e onde','Ex.: Nas últimas quatro semanas'],comp:['Realidade: o que está acontecendo hoje','Fatos observáveis, sem julgamentos'],imp:['Impacto atual','Consequência concreta hoje'],x:[['opc','Opções que você enxerga','A pessoa também vai propor as dela. Ex.: rever prioridades, pedir apoio']]}};
+const fbCfg=m=>FB_CAMPOS[m]||FB_CAMPOS._;
+function fbCampos(f){const c=fbCfg(f.metodo),mx=f.mx||{},ex=a=>(a||[]).map(([k,l,ph])=>`<label class="f">${esc(l)}<textarea data-mx="${k}" placeholder="${esc(ph)}">${esc(mx[k]||'')}</textarea></label>`).join('');
+ return ex(c.x0)+`<label class="f">${esc(c.sit[0])}<textarea id="f_sit" placeholder="${esc(c.sit[1])}">${esc(f.sit)}</textarea></label>
+  <label class="f">${esc(c.comp[0])}<textarea id="f_comp" placeholder="${esc(c.comp[1])}">${esc(f.comp)}</textarea></label>
+  ${c.imp?`<label class="f">${esc(c.imp[0])}<textarea id="f_imp" placeholder="${esc(c.imp[1])}">${esc(f.imp)}</textarea></label>`:`<input type="hidden" id="f_imp" value="${esc(f.imp)}">`}`+ex(c.x)}
+function metCards(cur){return `<div class="f" style="margin-bottom:14px;display:grid"><span style="font-size:14px;font-weight:500">Metodologia</span><span class="hint" style="margin:2px 0 8px">Escolha antes de preencher: os campos abaixo se ajustam ao método escolhido.</span>
+ <div class="modgrid">${METODOS.map(m=>`<button type="button" class="modc ${m.id===cur?'on':''}" data-a="fbMet" data-m="${esc(m.id)}"><span class="modt"><b>${esc(m.n)}</b></span><span class="modq">${esc(m.d)}</span>${m.ex?`<span class="modp"><b>Exemplo:</b> <i>${esc(m.ex)}</i></span>`:''}</button>`).join('')}</div></div>`}
+A.fbMet=d=>{fbRead();if(typeof fbReadP==='function')fbReadP();FB.metodo=d.m;const y=scrollY;render();scrollTo(0,y)};
