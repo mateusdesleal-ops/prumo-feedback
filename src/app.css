@@ -444,3 +444,11 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .compinfo{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--chip);border-left:4px solid var(--plum);font-size:14.5px;line-height:1.5;color:var(--ink);min-height:48px;display:flex;flex-direction:column;gap:3px}
 .compinfo b{color:var(--plum);font-size:15px}
 .compinfo .btn.sm{margin-top:6px;align-self:flex-start}
+
+.modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.modc{text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:400 13.5px/1.45 Inter,sans-serif;cursor:pointer}
+.modc:hover{border-color:var(--plum)}
+.modc .modt{display:flex;justify-content:space-between;align-items:center;gap:8px}.modc .modt b{font-size:15px}
+.modc .modf{font-size:12.5px;color:var(--mut)}
+.modc .modp{display:none;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
+.modc.on{border:2px solid var(--plum);background:var(--chip);padding:11px 13px}.modc.on .modt b{color:var(--plum)}.modc.on .modp{display:block}

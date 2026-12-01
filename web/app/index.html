@@ -463,6 +463,14 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .compinfo b{color:var(--plum);font-size:15px}
 .compinfo .btn.sm{margin-top:6px;align-self:flex-start}
 
+.modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.modc{text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:400 13.5px/1.45 Inter,sans-serif;cursor:pointer}
+.modc:hover{border-color:var(--plum)}
+.modc .modt{display:flex;justify-content:space-between;align-items:center;gap:8px}.modc .modt b{font-size:15px}
+.modc .modf{font-size:12.5px;color:var(--mut)}
+.modc .modp{display:none;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
+.modc.on{border:2px solid var(--plum);background:var(--chip);padding:11px 13px}.modc.on .modt b{color:var(--plum)}.modc.on .modp{display:block}
+
 body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
@@ -1004,7 +1012,7 @@ V.reunioes=()=>{const ag=S.reun.filter(r=>r.status==='agendada').sort((a,b)=>a.d
  const row=r=>`<button class="row" data-a="go" data-v="reunVer" data-id="${r.id}">${avatar(lidN(r.lid),40)}<span class="grow"><b style="font-weight:600">${esc(lidN(r.lid)||'Liderado')}</b><br><span class="sm mut">${esc(r.modelo)} · ${esc(fd(r.data))}${r.hora?' '+esc(r.hora):''}${r.recorr?' · '+esc(r.recorr):''}</span></span>${ic('chev')}</button>`;
  return {t:'Reuniões 1:1',act:`<button class="ib" data-a="go" data-v="reunEdit" aria-label="Nova reunião">${ic('plus')}</button>`,h:`<div class="sec" style="margin-top:0"><h3>Agendadas</h3></div>${ag.length?`<div class="list">${ag.map(row).join('')}</div>`:empty('cal','Nenhuma reunião agendada.')}<div class="sec"><h3>Realizadas</h3></div>${fe.length?`<div class="list">${fe.map(row).join('')}</div>`:'<p class="mut sm">Nenhuma ainda.</p>'}`}};
 V.reunEdit=p=>{const r=S.reun.find(x=>x.id===p.id)||{lid:p.lid||'',modelo:'Mensal',data:addD(2),hora:'10:00',recorr:''};return {t:p.id?'Editar reunião':'Nova reunião 1:1',h:`
- <label class="f">Liderado${lidSel('r_lid',r.lid,[['','Selecione']])}</label><label class="f">Modelo${sel('r_mod',MODELOS_1A1,r.modelo)}</label>
+ <label class="f">Liderado${lidSel('r_lid',r.lid,[['','Selecione']])}</label>${modCards(r.modelo)}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Data<input type="date" id="r_data" value="${esc(r.data)}"></label><label class="f">Hora<input type="time" id="r_hora" value="${esc(r.hora)}"></label></div>
  <label class="f">Recorrência${sel('r_rec',[['','Não repetir'],'Semanal','Quinzenal','Mensal'],r.recorr)}</label>
  <button class="btn full" data-a="reunSalvar" data-id="${p.id||''}">Salvar</button>`}};
@@ -1144,6 +1152,20 @@ function ditado(id){const el=document.getElementById(id);if(!el)return;el.focus(
  S.cfg.ditadoVisto=1;save();
  sheet(`<div style="display:flex;gap:12px;align-items:center"><span class="av" style="width:48px;height:48px;background:var(--our);color:#1d1a12">${ic('mic')}</span><h3>Fale em vez de digitar</h3></div><p style="margin-top:12px;line-height:1.6">${esc(como)}</p><p class="note">Se o seu navegador não transcrever direto, use o microfone do teclado do celular: ele também transforma sua fala em texto.</p><div class="btns"><button class="btn full" data-a="ditadoOk" data-id="${id}">Entendi, vou falar</button></div>`)}
 A.ditadoOk=d=>{closeSheet();const el=document.getElementById(d.id);if(el)el.focus()};
+
+const MOD_INFO={
+ 'Semanal':{d:'15 a 30 min',f:'toda semana',q:'Para manter o contato frequente: prioridades da semana, obstáculos e como a pessoa está.',p:'Como você está? · O que está travando? · Prioridades até a próxima conversa'},
+ 'Mensal':{d:'30 a 60 min',f:'1 vez por mês',q:'Visão mais ampla do mês: metas, desenvolvimento e feedback nos dois sentidos.',p:'Balanço do mês · Metas e resultados · Feedback do líder e para o líder · Próximo mês'},
+ 'Integração':{d:'30 min',f:'nos primeiros 90 dias',q:'Para quem acabou de chegar ou mudou de função: acolher, alinhar expectativas e tirar dúvidas.',p:'Como está a adaptação · O que já ficou claro e o que não · Plano dos próximos 30 dias'},
+ 'Desempenho':{d:'45 a 60 min',f:'quando os resultados pedem',q:'Quando há um resultado abaixo do esperado: olhar fatos e números, entender causas e combinar um plano.',p:'Fatos e números · Causas na visão da pessoa · Plano de melhoria com prazo · Data de retorno'},
+ 'Desenvolvimento':{d:'45 min',f:'a cada 2 ou 3 meses',q:'Para falar de crescimento, não de entregas: competências, PDI e oportunidades de aprendizado.',p:'Competências em foco · Andamento do PDI · Próximas experiências de aprendizado'},
+ 'Carreira':{d:'45 a 60 min',f:'1 ou 2 vezes por ano',q:'Para falar das aspirações da pessoa e dos próximos passos, com honestidade sobre o que é possível.',p:'Onde quer chegar · O que é possível aqui · O que desenvolver para isso'},
+ 'Retorno de feedback':{d:'20 a 30 min',f:'2 a 4 semanas após um feedback',q:'Para verificar se o combinado num feedback anterior está acontecendo e reconhecer a evolução.',p:'O que foi combinado · O que mudou (com exemplos) · Reconhecimento · Ajustes'},
+ 'Alinhamento':{d:'30 min',f:'quando há ruído ou mudança',q:'Quando há ruído, mudança de prioridade ou de responsabilidade: deixar claro o que se espera de cada um.',p:'O que mudou · O que se espera de cada lado · Combinados e próximos passos'}};
+function modCards(cur){cur=cur||'Mensal';return `<div class="f" style="margin-bottom:14px"><span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500">Modelo ${infoBtn('1:1')}</span>
+ <span class="hint" style="margin:2px 0 8px">Cada modelo tem um foco diferente. Toque para escolher.</span><input type="hidden" id="r_mod" value="${esc(cur)}">
+ <div class="modgrid">${MODELOS_1A1.map(m=>{const i=MOD_INFO[m]||{};return `<button type="button" class="modc ${m===cur?'on':''}" data-a="modEsc" data-m="${esc(m)}"><span class="modt"><b>${esc(m)}</b><span class="tag">${esc(i.d||'')}</span></span><span class="modf">${esc(i.f||'')}</span><span class="modq">${esc(i.q||'')}</span><span class="modp"><b>Pauta típica:</b> ${esc(i.p||'')}</span></button>`}).join('')}</div></div>`}
+A.modEsc=d=>{const h=$('#r_mod');if(h)h.value=d.m;document.querySelectorAll('.modc').forEach(b=>b.classList.toggle('on',b.dataset.m===d.m))};
 
 /* ---------- Prumo Simula ---------- */
 const cenAll=()=>[...CEN,...S.cenCustom];
