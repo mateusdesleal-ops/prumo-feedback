@@ -165,9 +165,6 @@ A.sugUsar=(d,b)=>{const box=$('#sug_'+d.id),el=$('#'+d.id);if(!box||!el)return;c
  box.querySelectorAll('.sugop').forEach(x=>{const v=JSON.parse(box.dataset.op||'[]')[+x.dataset.i];x.classList.toggle('on',fmt.includes(v))})};
 A.sugFechar=d=>{const b=$('#sug_'+d.id);if(b)b.remove()};
 
-{const _v=V.fbVer;V.fbVer=p=>{const r=_v(p),e=S.ev.find(x=>x.id===p.id),f=e&&e.fb;if(!f||!(f.pens||f.pensRev))return r;
- r.h+=`<div class="card mp" style="margin-top:14px"><div class="mphd">${mpLetra('P')}<span><b>Pensar antes</b><br><span class="sm mut">Só você vê · não entra no PDF nem no resumo</span></span></div>
- ${f.pens?`<p class="sm" style="margin-top:10px"><b>O que você pensou:</b> ${esc(f.pens)}</p>`:''}${f.emo?`<p class="sm" style="margin-top:6px"><b>Como se sentia:</b> ${esc(f.emo)}</p>`:''}${f.pensRev?pensRevHtml(f.pensRev):''}</div>`;return r}}
 
 function fbSecao(txt,l){const ls=String(txt||'').split('\n'),cab=/^\s*(?:[PRUMO]\s*·|Alternativas de fala|Encerramento|Antes da conversa, confirme)/i;let ini=-1;
  for(let i=0;i<ls.length;i++)if(new RegExp('^\\s*'+l+'\\s*·').test(ls[i])){ini=i;break}if(ini<0)return null;let fim=ls.length;for(let i=ini+1;i<ls.length;i++)if(cab.test(ls[i])){fim=i;break}
@@ -185,5 +182,3 @@ A.fbIrSecao=d=>{const ta=$('#f_txt'),sec=ta&&fbSecao(ta.value,d.l);closeSheet();
 
 fbPrompt=(o=>()=>{const p=o(),xs=((FB&&FB.extra)||[]).filter(x=>x.comp||x.sit);if(!xs.length)return p;
  return p+`\n\nATENÇÃO: nesta mesma conversa o líder vai abordar mais de uma situação. A situação descrita acima é a Situação 1. As demais:\n${xs.map((x,i)=>`Situação ${i+2}: quando e onde: ${x.sit||'não informado'} · comportamento: ${x.comp||'não informado'} · impacto: ${x.imp||'não informado'}`).join('\n')}\nNo roteiro, trate cada situação separadamente e uma de cada vez (relatar o fato, ouvir a pessoa, combinar a mudança), com uma transição natural entre elas (ex.: "Tem mais um ponto que eu queria conversar com você"), sem misturar os assuntos nem acumular críticas de uma vez. Se alguma situação for positiva, comece por ela, sem usar o elogio como "sanduíche". Feche com um resumo único dos combinados de todas as situações.`})(fbPrompt);
-{const _v=V.fbVer;V.fbVer=p=>{const r=_v(p),e=S.ev.find(x=>x.id===p.id),xs=(e&&e.fb&&e.fb.extra)||[];if(!xs.length)return r;const f=e.fb;
- r.h+=`<div class="card" style="margin-top:14px"><p style="font-weight:600">Situações abordadas nesta conversa</p>${[{sit:f.sit,comp:f.comp,imp:f.imp},...xs].map((x,i)=>`<div style="margin-top:10px;padding-left:10px;border-left:3px solid var(--plum)"><p class="sm"><b>Situação ${i+1}</b></p>${x.sit?`<p class="sm"><b>Quando e onde:</b> ${esc(x.sit)}</p>`:''}${x.comp?`<p class="sm"><b>Comportamento:</b> ${esc(x.comp)}</p>`:''}${x.imp?`<p class="sm"><b>Impacto:</b> ${esc(x.imp)}</p>`:''}</div>`).join('')}</div>`;return r}}
