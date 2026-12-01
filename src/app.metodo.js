@@ -78,7 +78,7 @@ function fbReadP(){if(FB&&FB.step===0&&document.getElementById('f_pens')){FB.pen
 A.fbPensar=async()=>{fbReadP();const f=FB,c=val('f_comp'),txt=[f.pens,c].filter(Boolean).join('\n');if(!f.pens)return toast('Escreva o que você está pensando sobre a situação.');
  const arm=armadilhas(txt),forte=['Irritado','Frustrado','Decepcionado'].includes(f.emo);
  f.pensRev={arm,pronto:forte?'esperar':'',motivo:forte?'Emoções intensas reduzem a escuta. Se puder, converse depois de se acalmar ou comece reconhecendo o seu estado.':''};
- const out=$('#f_pensOut');if(out)out.innerHTML=pensRevHtml(f.pensRev)+(CAP.sample?'<p class="sm mut" style="margin-top:8px"><span class="spin"></span> Aprofundando com a IA…</p>':'');
+ const out=$('#f_pensOut');if(out)out.innerHTML=pensRevHtml(f.pensRev)+(CAP.sample?'<p class="sm mut" style="margin-top:8px"><span class="spin"></span> Aprofundando…</p>':'');
  if(!CAP.sample)return;
  try{const j=await aiJSON(`${ETICA}\n\nVocê aplica a etapa P (Pensar antes) do Método Prumo, baseada em reestruturação cognitiva da TCC, para ajudar um LÍDER a revisar o próprio pensamento antes de um feedback. Não diagnostique ninguém.\nPensamento do líder: ${f.pens}\nComo se sente: ${f.emo||'não informado'}\nComportamento relatado: ${c||'não informado'}\nSituação: ${val('f_sit')||'não informada'}\nImpacto: ${val('f_imp')||'não informado'}\n\nResponda em JSON: {"fatos":["fatos observáveis que ele pode dizer"],"interp":["interpretações ou suposições que devem virar pergunta, não afirmação"],"arm":[{"n":"nome da armadilha de pensamento (Rótulo, Generalização, Leitura mental, Catastrofização, Previsão negativa, Regra rígida ou Personalização)","trecho":"trecho exato","q":"pergunta curta para o líder revisar"}],"alt":"um pensamento alternativo mais equilibrado, em primeira pessoa, 1 ou 2 frases","pronto":"sim" ou "esperar","motivo":"1 frase"}`,'quick');
   const loc=new Set(arm.map(a=>a.n));f.pensRev={fatos:j.fatos||[],interp:j.interp||[],arm:[...arm,...(j.arm||[]).filter(a=>a&&a.n&&!loc.has(a.n))],alt:j.alt||'',pronto:forte?'esperar':(j.pronto==='esperar'?'esperar':'sim'),motivo:forte?f.pensRev.motivo:(j.motivo||'')}}
@@ -149,7 +149,7 @@ A.fbMover=d=>{const i=FB_CHK[+d.k];if(!i)return;const de=$('#'+i.de),pa=$('#'+i.
  const tt=t.charAt(0).toUpperCase()+t.slice(1);pa.value=(pa.value.trim()?pa.value.trim().replace(/[.;,]?$/,'.')+' ':'')+tt;[de,pa].forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})));
  const c=$('#chk'+d.k);if(c)c.innerHTML=`<p class="sm">${ic('check')} Movido para <b>${esc((pa.closest('label.f')||{}).firstChild?.textContent||'')}</b>.</p>`};
 
-/* ---------- sugerir com IA (objetivo, resultado esperado e campos parecidos) ---------- */
+/* ---------- sugerir (objetivo, resultado esperado e campos parecidos) ---------- */
 A.sugerir=async(d,b)=>{const el=$('#'+d.id);if(!el)return;const k=d.id.replace(/^f_mx_/,'mx_'),L=fbCamposLista().filter(c=>c.v&&c.id!==d.id),lid=FB&&S.lid.find(x=>x.id===FB.lid);
  if(!L.length)return toast('Preencha primeiro a situação e o comportamento.');
  let box=$('#sug_'+d.id);if(!box){(el.closest('label.f')||el).insertAdjacentHTML('afterend',`<div class="sugbox" id="sug_${d.id}"></div>`);box=$('#sug_'+d.id)}
@@ -164,3 +164,7 @@ A.sugUsar=(d,b)=>{const box=$('#sug_'+d.id),el=$('#'+d.id);if(!box||!el)return;c
  const fmt=linhas.map(limpa);el.value=fmt.length>1?fmt.map(x=>'- '+x).join('\n'):(fmt[0]||'');el.dispatchEvent(new Event('input',{bubbles:true}));
  box.querySelectorAll('.sugop').forEach(x=>{const v=JSON.parse(box.dataset.op||'[]')[+x.dataset.i];x.classList.toggle('on',fmt.includes(v))})};
 A.sugFechar=d=>{const b=$('#sug_'+d.id);if(b)b.remove()};
+
+{const _v=V.fbVer;V.fbVer=p=>{const r=_v(p),e=S.ev.find(x=>x.id===p.id),f=e&&e.fb;if(!f||!(f.pens||f.pensRev))return r;
+ r.h+=`<div class="card mp" style="margin-top:14px"><div class="mphd">${mpLetra('P')}<span><b>Pensar antes</b><br><span class="sm mut">Só você vê · não entra no PDF nem no resumo</span></span></div>
+ ${f.pens?`<p class="sm" style="margin-top:10px"><b>O que você pensou:</b> ${esc(f.pens)}</p>`:''}${f.emo?`<p class="sm" style="margin-top:6px"><b>Como se sentia:</b> ${esc(f.emo)}</p>`:''}${f.pensRev?pensRevHtml(f.pensRev):''}</div>`;return r}}

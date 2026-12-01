@@ -121,6 +121,6 @@ const SITU=[
 const DIARIO_Q=['Qual foi meu principal desafio?','O que fiz bem?','O que faria diferente?','O que aprendi?','Qual competência quero desenvolver?','Que conversa preciso realizar?'];
 const PLANOS=[
  {id:'Gratuito',preco:'R$ 0',ano:'',lid:3,voz:5,video:0,itens:['3 liderados','Feedback manual','Agenda básica','Conteúdo selecionado','Mentor limitado (10 mensagens/mês)','Demonstração de voz (5 min)']},
- {id:'Pro',preco:'R$ 39,90/mês',ano:'R$ 399,90/ano',lid:20,voz:60,video:0,itens:['Até 20 liderados','Feedback e Mentor com IA','Simula por voz (60 min/mês)','1:1, PDI, metas, reconhecimento','Registro por voz e relatórios','Academy e biblioteca completas']},
+ {id:'Pro',preco:'R$ 39,90/mês',ano:'R$ 399,90/ano',lid:20,voz:60,video:0,itens:['Até 20 liderados','Feedback e Mentor','Simula por voz (60 min/mês)','1:1, PDI, metas, reconhecimento','Registro por voz e relatórios','Academy e biblioteca completas']},
  {id:'Premium',preco:'R$ 79,90/mês',ano:'R$ 799,90/ano',lid:999,voz:150,video:30,itens:['Tudo do Pro','Liderados sem limite fixo (uso razoável)','Voz 150 min/mês · vídeo em breve','Cenários personalizados','Relatórios avançados','Trilhas personalizadas']}
 ];
