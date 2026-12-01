@@ -18,11 +18,15 @@ type Req = { task?: string; prompt?: string; json?: boolean; tier?: "quick" | "d
 async function geminiCom(r: Req, key: string | undefined, rotulo: string): Promise<{ text: string; model: string }> {
   if (!key) throw new Error(`sem_chave_${rotulo}`);
   const principal = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-hydrogen";
-  const models = [principal, "gemini-3.6-flash", "gemini-flash-latest", "gemini-flash-lite-latest"].filter((m, i, a) => a.indexOf(m) === i);
+  // tarefas rápidas (correções, sugestões curtas) começam por um modelo leve; as demais pelo principal
+  const models = (r.tier === "quick" ? [Deno.env.get("GEMINI_MODEL_RAPIDO") ?? "gemini-3.6-flash", "gemini-flash-lite-latest", principal, "gemini-flash-latest"] : [principal, "gemini-3.6-flash", "gemini-flash-latest", "gemini-flash-lite-latest"]).filter((m, i, a) => a.indexOf(m) === i);
+  const limiteMs = r.tier === "quick" ? 15000 : 50000;
   let last = "";
   for (const model of models) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    let res: Response;
+    try { res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
+      signal: AbortSignal.timeout(limiteMs),
       headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: r.persona ? "Responda apenas como o personagem descrito, em português do Brasil." : ETICA }] },
@@ -33,7 +37,7 @@ async function geminiCom(r: Req, key: string | undefined, rotulo: string): Promi
           ...(r.json ? { responseMimeType: "application/json" } : {}),
         },
       }),
-    });
+    }); } catch (_e) { last += (last ? " | " : "") + `${rotulo}_tempo:${model}`; continue; }
     if (res.ok) {
       const d = await res.json();
       const text = (d?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
@@ -66,7 +70,7 @@ async function groq(r: Req): Promise<{ text: string; model: string }> {
         { role: "user", content: r.prompt },
       ],
       temperature: r.persona ? 0.9 : 0.6,
-      max_tokens: r.tier === "quick" ? 400 : 2500,
+      max_tokens: r.tier === "quick" ? 1500 : 4000,
       ...(r.json ? { response_format: { type: "json_object" } } : {}),
     }),
   });
