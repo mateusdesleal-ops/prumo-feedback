@@ -452,3 +452,7 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 .modc .modf{font-size:12.5px;color:var(--mut)}
 .modc .modp{display:none;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
 .modc.on{border:2px solid var(--plum);background:var(--chip);padding:11px 13px}.modc.on .modt b{color:var(--plum)}.modc.on .modp{display:block}
+.sugbox{margin:-4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--chip);display:flex;flex-direction:column;gap:6px}
+.sugop{text-align:left;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:9px 12px;font:400 14px/1.4 Inter,sans-serif;cursor:pointer}
+.sugop:hover{border-color:var(--plum)}
+.melh{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}

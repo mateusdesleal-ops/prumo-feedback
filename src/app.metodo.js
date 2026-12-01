@@ -148,3 +148,16 @@ A.fbMover=d=>{const i=FB_CHK[+d.k];if(!i)return;const de=$('#'+i.de),pa=$('#'+i.
  de.value=de.value.replace(t,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/^[\s,;.\-:]+|[\s,;\-:]+$/g,'').trim();
  const tt=t.charAt(0).toUpperCase()+t.slice(1);pa.value=(pa.value.trim()?pa.value.trim().replace(/[.;,]?$/,'.')+' ':'')+tt;[de,pa].forEach(e=>e.dispatchEvent(new Event('input',{bubbles:true})));
  const c=$('#chk'+d.k);if(c)c.innerHTML=`<p class="sm">${ic('check')} Movido para <b>${esc((pa.closest('label.f')||{}).firstChild?.textContent||'')}</b>.</p>`};
+
+/* ---------- sugerir com IA (objetivo, resultado esperado e campos parecidos) ---------- */
+A.sugerir=async(d,b)=>{const el=$('#'+d.id);if(!el)return;const k=d.id.replace(/^f_mx_/,'mx_'),L=fbCamposLista().filter(c=>c.v&&c.id!==d.id),lid=FB&&S.lid.find(x=>x.id===FB.lid);
+ if(!L.length)return toast('Preencha primeiro a situação e o comportamento.');
+ let box=$('#sug_'+d.id);if(!box){(el.closest('label.f')||el).insertAdjacentHTML('afterend',`<div class="sugbox" id="sug_${d.id}"></div>`);box=$('#sug_'+d.id)}
+ box.innerHTML='<p class="sm mut"><span class="spin"></span> Pensando em opções…</p>';
+ try{const j=await aiJSON(`${ETICA}\n\nUm líder prepara um feedback (metodologia ${(METODOS.find(m=>m.id===FB.metodo)||{n:FB.metodo}).n}, tipo ${FB.tipo||''}${lid?', para '+(lid.cargo||'um liderado'):''}). Com base no que ele já escreveu, sugira 4 opções diferentes para o campo: ${SUG_CAMPOS[k]}.\nO que já foi escrito:\n${L.map(c=>`- ${c.nome}: ${c.v}`).join('\n')}\n\nRegras: frases curtas, em primeira pessoa do líder quando couber, fiéis aos fatos, sem julgamentos sobre a pessoa, sem inventar números. Varie o foco (ex.: comportamento, relação, equipe, desenvolvimento). Responda em JSON: {"opcoes":["...","...","...","..."]}`,'quick');
+  const op=(j&&j.opcoes||[]).map(String).filter(Boolean).slice(0,5);if(!op.length)throw 0;box.dataset.op=JSON.stringify(op);
+  box.innerHTML=`<p class="xs mut" style="margin-bottom:6px">Toque numa opção para usar. Depois você pode ajustar o texto à vontade.</p>${op.map((o,i)=>`<button type="button" class="sugop" data-a="sugUsar" data-id="${d.id}" data-i="${i}">${esc(o)}</button>`).join('')}<div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn sm ghost" data-a="sugerir" data-id="${d.id}">${ic('refresh')} Outras opções</button><button type="button" class="btn sm ghost" data-a="sugFechar" data-id="${d.id}">Fechar</button></div>`}
+ catch(e){box.innerHTML=`<p class="sm mut">Não consegui sugerir agora. Tente de novo ou escreva do seu jeito.</p>`}};
+A.sugUsar=d=>{const box=$('#sug_'+d.id),el=$('#'+d.id);if(!box||!el)return;const o=JSON.parse(box.dataset.op||'[]')[+d.i];if(!o)return;
+ el.value=el.value.trim()&&el.tagName==='TEXTAREA'?el.value.trim()+'\n'+o:o;el.dispatchEvent(new Event('input',{bubbles:true}));box.remove();el.focus()};
+A.sugFechar=d=>{const b=$('#sug_'+d.id);if(b)b.remove()};
