@@ -472,3 +472,9 @@ body.modo-alvo header.top{top:var(--ab,44px)}
 @media(max-width:700px){.areanums{gap:8px}.areanums span{min-width:44px;font-size:10px}.areacard .row{flex-wrap:wrap}}
 
 .papmsg{margin:8px 0 14px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:13.5px;line-height:1.45;display:grid;gap:6px}.papmsg b{color:var(--plum)}
+
+.pends{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pend{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;line-height:1.5}
+.pend.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.pend.warn{background:#FFF1D6;color:#9A6200}.pend.info{background:var(--chip);color:var(--mut);font-weight:500}
+.navbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:700;display:inline-grid;place-items:center}
+.tabbar .navbadge,.bnav .navbadge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+nav.tabs button{position:relative}nav.tabs .navbadge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:17px;height:17px;font-size:10px;padding:0 4px}
