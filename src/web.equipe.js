@@ -233,3 +233,22 @@ window.addEventListener('popstate',e=>{const st=e.state&&e.state.prumo;if(!st)re
 function sairEscopo(){if(ALVO&&ALVO.escopo){clearTimeout(saveT);S=MEU;MEU=null;ALVO=null;document.body.classList.remove('modo-alvo');barraAlvo();SUBS_T=0}}
 {const _tb=tab;tab=function(v){sairEscopo();return _tb(v)}}
 {const _sd=A.side;if(_sd)A.side=(d,b)=>{sairEscopo();return _sd(d,b)}}
+
+/* ---------- rascunho automático dos formulários ---------- */
+const RASC_V=['fbNovo','reunEdit','pdiEdit','lidEdit','recEdit','metaEdit','devNovo'];
+function rascChave(){const t=stack[stack.length-1];if(!t||!USER||ALVO||!RASC_V.includes(t.v))return null;const p=t.p||{};
+ const st=t.v==='fbNovo'&&typeof FB!=='undefined'&&FB?':'+FB.step:t.v==='devNovo'&&typeof DV!=='undefined'&&DV?':'+(DV.step||0):'';return 'prumo-rasc:'+USER.id+':'+t.v+':'+(p.id||'novo')+st}
+function rascCampos(){return [...document.querySelectorAll('main input[id],main textarea[id],main select[id]')].filter(e=>!['tq','file','checkbox','radio','hidden'].includes(e.id==='tq'?'tq':e.type)&&!/^(mh_|mtt)/.test(e.id))}
+let rascT=null;
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('main'))return;const k=rascChave();if(!k)return;clearTimeout(rascT);rascT=setTimeout(()=>{if(rascChave()!==k)return;const v={};let tem=0;rascCampos().forEach(el=>{v[el.id]=el.value;if(el.tagName!=='SELECT'&&el.value.trim())tem=1});
+ try{if(tem)localStorage.setItem(k,JSON.stringify({t:Date.now(),v}));else localStorage.removeItem(k)}catch(e){}
+ let ind=$('#rascInd');if(!ind){const m=$('main');if(!m)return;m.insertAdjacentHTML('beforeend','<p id="rascInd" class="xs mut" style="text-align:center;margin-top:12px"></p>');ind=$('#rascInd')}
+ const h=new Date();ind.textContent=tem?'✓ Rascunho salvo neste aparelho às '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0'):''},700)},true);
+function rascRestaurar(){const k=rascChave();if(!k)return;let r=null;try{r=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!r||!r.v)return;
+ const els=rascCampos();if(els.some(el=>el.tagName!=='SELECT'&&el.value.trim()&&r.v[el.id]!==undefined&&r.v[el.id]!==el.value&&el.value.trim()!==String(r.v[el.id]).trim()&&false))return;
+ let n=0;els.forEach(el=>{const v=r.v[el.id];if(v===undefined||v==='')return;if(el.tagName==='SELECT'){if(!el.value&&v){el.value=v;n++}}else if(!el.value.trim()){el.value=v;n++}});
+ if(!n)return;const d=new Date(r.t),m=$('main');if(m&&!m.querySelector('.rascaviso'))m.insertAdjacentHTML('afterbegin',`<div class="note rascaviso" style="margin:0 0 12px">Recuperamos o que você estava escrevendo (${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} às ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}). <button class="btn sm ghost" data-a="rascDescartar">Descartar</button></div>`)}
+A.rascDescartar=()=>{const k=rascChave();try{if(k)localStorage.removeItem(k)}catch(e){}const t=stack[stack.length-1];if(t&&t.v==='fbNovo'&&typeof fbNew==='function'){FB=fbNew();FB.lid=(t.p||{}).lid||''}render()};
+function rascLimpar(v){if(!USER)return;try{Object.keys(localStorage).filter(x=>x.startsWith('prumo-rasc:'+USER.id+':'+v+':')).forEach(x=>localStorage.removeItem(x))}catch(e){}}
+{const _r=render;render=function(...a){const r=_r.apply(this,a);setTimeout(rascRestaurar,0);return r}}
+[['fbSalvar','fbNovo'],['reunSalvar','reunEdit'],['pdiSalvar','pdiEdit'],['lidSave','lidEdit'],['recSalvar','recEdit'],['metaSalvar','metaEdit'],['devSalvar','devNovo']].forEach(([a,v])=>{const o=A[a];if(!o)return;A[a]=async(d,b)=>{const r=await o(d,b);const t=stack[stack.length-1];if(!t||t.v!==v)rascLimpar(v);return r}});

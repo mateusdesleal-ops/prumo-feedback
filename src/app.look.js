@@ -65,4 +65,5 @@ function blocosRH(){const t=hoje(),D=S.dev||[],pr=x=>x.status==='realizada'?100:
 {const _hl=_homeLider;
  const troca=(h,hero,bl,ancora)=>{h=h.replace(/<section class="hello">[\s\S]*?<\/section>/,hero);const i=h.indexOf(ancora);return i>=0?h.slice(0,i)+bl+h.slice(i):h+bl};
  V.home=p=>{if(soRH()){const r=homeRH();r.h=troca(r.h,heroRH(),blocosRH(),'<div class="sec"><h3>Checklist');return r}
-  const r=_hl(p);r.h=troca(r.h,heroLider(),blocosLider(),'<div class="sec"><h3>Recomendações');return r}}
+  const r=_hl(p);r.h=troca(r.h,heroLider(),pendBloco(),'<div class="sec"><h3>Ações rápidas');return r}}
+{const _rl=V.relatorios;V.relatorios=p=>{const r=_rl(p);if(!soRH())r.h+=`<div class="sec"><h3>Visão da equipe</h3></div>${blocosLider()}`;return r}}
