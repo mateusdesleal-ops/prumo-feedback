@@ -508,6 +508,7 @@ details.mp>summary::-webkit-details-marker{display:none}
 .micin{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);color:var(--plum);display:grid;place-items:center;cursor:pointer}.micin svg{width:17px;height:17px}.micin.rec{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 25%,transparent)}}
 .micin.rec{display:grid}
+.lidmodo{max-width:760px;margin:0 auto;padding:0 16px 40px;display:block!important}.lidmodo main{padding:0!important;margin:0!important}.lmhd{display:flex;justify-content:space-between;align-items:center;padding:16px 0 18px;font-size:20px;font-weight:700}
 
 body{padding-top:env(safe-area-inset-top)}
 </style>
@@ -692,7 +693,7 @@ function seed(){
  return s;
 }
 function migrate(s){const b=blank();for(const k in b)if(s[k]===undefined)s[k]=b[k];if(s.uso.mes!==hoje().slice(0,7))s.uso={mes:hoje().slice(0,7),voz:0,video:0,extraVoz:s.uso.extraVoz||0,extraVideo:s.uso.extraVideo||0,mentor:0};return s}
-function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}if(CAP.db&&CAP.uid){try{await CAP.db.collection('data/users/'+CAP.uid).doc('app').set({j})}catch(e){}}},500)}
+function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{S.ts=Date.now();if(CAP.uid)S.owner=CAP.uid;const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}if(CAP.db&&CAP.uid){try{await CAP.db.collection('data/users/'+CAP.uid).doc('app').set({j})}catch(e){}}},500)}
 const planoReal=()=>PLANOS.find(p=>p.id===S.plano)||PLANOS[0];
 const plano=()=>{const p=planoReal();return ACESSO_LIVRE?{...p,lid:9999,voz:9999,mentor:null}:p};
 const nomePlano=()=>ACESSO_LIVRE?'Acesso de teste':S.plano;
@@ -852,7 +853,7 @@ A.teamF=d=>{teamF=d.f;render()};
 V.lidEdit=p=>{const l=S.lid.find(x=>x.id===p.id)||{status:'ativo',comp:[]};return {t:p.id?'Editar liderado':'Novo liderado',h:`
  <label class="f">Nome ou identificação abreviada *<input id="l_nome" value="${esc(l.nome)}"></label>
  <label class="f">Cargo<input id="l_cargo" value="${esc(l.cargo)}"></label>
- <label class="f">Nível do cargo${sel('l_niv',NIVEIS_CARGO.map(n=>[n,n||'Selecione']),l.nivel||'')}</label>
+ <label class="f">Nível do cargo${sel('l_niv',NIVEIS_CARGO.map(n=>[n,n||'Selecione']),l.nivel||'')}</label><label class="f">E-mail (opcional)<input id="l_email" type="email" autocomplete="off" value="${esc(l.email||'')}" placeholder="nome@empresa.com.br"></label><p class="xs mut" style="margin:-6px 0 12px">Com o e-mail, a pessoa pode entrar no Prumo Feedback e ver o próprio espaço: PDI, próximas 1:1, reconhecimentos e os resumos que você enviar. Suas anotações e preparações nunca aparecem para ela.</p>
  <label class="f">Departamento<input id="l_depto" value="${esc(l.depto)}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Ingresso<input type="date" id="l_ing" value="${esc(l.ingresso)}"></label><label class="f">Início na função<input type="date" id="l_fun" value="${esc(l.funcao)}"></label></div>
  <div class="card mp" style="margin:4px 0 14px"><div class="mphd"><span class="mpl" style="width:34px;height:34px;font-size:15px;background:var(--teal)">${ic('spark')}</span><span class="grow"><b>Preencher</b><br><span class="sm mut">Responsabilidades, objetivos e competências sugeridos pelo cargo, nível, área e tempo na função. Depois é só revisar.</span></span></div><div class="btns" style="margin-top:10px"><button class="btn sm" data-a="lidIA">${ic('spark')} Gerar sugestão</button><button class="btn sm ghost" data-a="lidIAUndo" id="l_undo" style="display:none">Desfazer</button></div></div>
@@ -937,7 +938,7 @@ A.lidIA=async()=>{const cargo=val('l_cargo'),niv=val('l_niv'),dep=val('l_depto')
 A.lidIAUndo=()=>{if(!LID_UNDO)return;$('#l_resp').value=LID_UNDO.resp;$('#l_obj').value=LID_UNDO.obj;const box=$('#l_comp');if(box){box.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',LID_UNDO.comp.includes(b.dataset.val)))}const u=$('#l_undo');if(u)u.style.display='none';LID_UNDO=null};
 A.lidSave=d=>{const nome=val('l_nome');if(!nome)return toast('Informe o nome ou uma identificação.');const st=val('l_st');
  if(!d.id&&st==='ativo'&&ativos().length>=plano().lid)return sheet(`<h3>Limite do plano ${esc(S.plano)}</h3><p class="mut" style="margin:8px 0">Seu plano permite ${plano().lid} liderados ativos.</p><div class="btns"><button class="btn full" data-a="goPlanos">Ver planos</button></div>`);
- const o={nome,cargo:val('l_cargo'),nivel:val('l_niv'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
+ const em=(val('l_email')||'').trim().toLowerCase();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Confira o e-mail.');const o={nome,email:em,cargo:val('l_cargo'),nivel:val('l_niv'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
  if(d.id)Object.assign(S.lid.find(x=>x.id===d.id),o);else S.lid.push({id:nid(),...o});save();toast('Liderado salvo');back()};
 A.lidDel=d=>confirmBox('Excluir este liderado e todos os registros ligados a ele?','Excluir',()=>{const id=d.id;S.lid=S.lid.filter(x=>x.id!==id);['ev','reun','rec'].forEach(k=>S[k]=S[k].filter(x=>x.lid!==id));S.pdi=S.pdi.filter(x=>x.lid!==id);save();stack=[{v:'team',p:{}}];render()});
 function timeline(lid){const it=[];
@@ -1836,7 +1837,7 @@ GLOSS['Personagem personalizado']={t:'Personagem personalizado',o:'Um personagem
 function soRH(){const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.length===1&&p[0]==='rh'}
 function visaoAtual(){const p=S&&S.perfil&&S.perfil.papeis||['lider'];return p.includes('rh')&&p.includes('lider')?'ambos':p.includes('rh')?'rh':'lider'}
 function definirVisao(v){S.perfil.papeis=v==='ambos'?['lider','rh']:[v];simCat=v==='rh'?'Devolutiva':'Todos';save()}
-function aplicarVisaoHash(){const h=(location.hash||'').slice(1);if(!['lider','rh','ambos'].includes(h)||!S)return;if(!S.perfil.onb){const c=S.cfg;S=seed();S.cfg=c;S.perfil.onb=true;S.perfil.cargo=h==='rh'?'Recrutamento e Seleção':'Coordenador(a)';if(h==='rh'){S.ag=[{id:nid(),titulo:'Kickoff da vaga de Analista de Dados com o gestor',tipo:'Reunião',data:addD(2),hora:'10:00',recorr:'',ok:false},{id:nid(),titulo:'Painel final: Coordenador de Operações',tipo:'Compromisso pessoal',data:addD(4),hora:'14:00',recorr:'',ok:false}];S.ev=S.ev.filter(e=>e.lid);S.ev.push({id:nid(),tipo:'compromisso',lid:null,data:addD(-1),prazo:addD(1),titulo:'Enviar matriz de competências da vaga para validação do gestor',texto:'',status:'pendente'})}}definirVisao(h)}
+function aplicarVisaoHash(){const h=(location.hash||'').slice(1);if(!['lider','rh','ambos'].includes(h)||!S)return;if(!S.perfil.onb){const c=S.cfg;S=seed();S.cfg=c;S.perfil.onb=true;S.demoHash=true;S.perfil.cargo=h==='rh'?'Recrutamento e Seleção':'Coordenador(a)';if(h==='rh'){S.ag=[{id:nid(),titulo:'Kickoff da vaga de Analista de Dados com o gestor',tipo:'Reunião',data:addD(2),hora:'10:00',recorr:'',ok:false},{id:nid(),titulo:'Painel final: Coordenador de Operações',tipo:'Compromisso pessoal',data:addD(4),hora:'14:00',recorr:'',ok:false}];S.ev=S.ev.filter(e=>e.lid);S.ev.push({id:nid(),tipo:'compromisso',lid:null,data:addD(-1),prazo:addD(1),titulo:'Enviar matriz de competências da vaga para validação do gestor',texto:'',status:'pendente'})}}definirVisao(h)}
 A.trocaVisao=d=>{definirVisao(d.x);toast(d.x==='rh'?'Visão do RH':d.x==='lider'?'Visão do líder':'Visão completa: líder e RH');tab('home')};
 window.addEventListener('hashchange',()=>{if(!S)return;aplicarVisaoHash();tab('home')});
 
@@ -2679,13 +2680,13 @@ async function webBoot(){
  if(!sbReady()){$('#app').innerHTML=authView();return}
  SB=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const go=async session=>{
-  if(!session){USER=null;S=null;try{sessionStorage.removeItem('prumo-nav');ALVO=null;MEU=null;EQ.ok=false;EQ.orgs=[];EQ.membros=[];document.body.classList.remove('modo-alvo');document.getElementById('alvoBar')?.remove()}catch(e){}$('#app').innerHTML=authView();return}
-  if(USER&&USER.id===session.user.id)return;USER=session.user;
+  if(!session){clearTimeout(saveT);USER=null;S=null;try{sessionStorage.removeItem('prumo-nav');ALVO=null;MEU=null;EQ.ok=false;EQ.orgs=[];EQ.membros=[];document.body.classList.remove('modo-alvo');document.getElementById('alvoBar')?.remove()}catch(e){}$('#app').innerHTML=authView();return}
+  if(USER&&USER.id===session.user.id)return;clearTimeout(saveT);USER=session.user;
   CAP.sample=makeSample();CAP.dict=makeDict();CAP.tts=makeTTS();CAP.db=dbShim;CAP.uid=USER.id;
   let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  if(local&&local.owner&&local.owner!==USER.id)local=null;
+  if(local&&local.owner!==USER.id)local=null;
   S=local?migrate(local):blank();S.owner=USER.id;aplicarVisaoHash();applyTheme();render();
-  try{const d=await dbShim.collection().doc().get();if(d&&d.j){const remote=JSON.parse(d.j);if(!local||(remote.ts||0)>(local.ts||0)){S=migrate(remote);S.owner=USER.id;aplicarVisaoHash();applyTheme()}}else save()}catch(e){toast('Sem conexão com o banco. Seus dados ficam salvos neste aparelho por enquanto.')}
+  const uidGo=USER.id;try{const d=await dbShim.collection().doc().get();if(!USER||USER.id!==uidGo)return;if(d&&d.j){const remote=JSON.parse(d.j);if(!local||(remote.ts||0)>(local.ts||0)){S=migrate(remote);S.owner=USER.id;aplicarVisaoHash();applyTheme()}}else save()}catch(e){toast('Sem conexão com o banco. Seus dados ficam salvos neste aparelho por enquanto.')}
   render();if(typeof navRestaurar==='function')navRestaurar();if(typeof eqAoEntrar==='function')eqAoEntrar()};
  const {data}=await SB.auth.getSession();await go(data.session);
  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')go(session)});
@@ -2789,7 +2790,7 @@ A.sairAlvo=()=>{if(!ALVO)return;clearTimeout(saveT);S=MEU;MEU=null;ALVO=null;doc
  if(error)toast('Não consegui salvar nos registros de '+alvo.nome);else alvo.base=S.ts},600)}}
 /* salvar o meu: se o gestor editou enquanto isso, recarrega antes de gravar */
 {const _set=dbShim.collection().doc().set;const doc=dbShim.collection().doc();
- dbShim.collection=()=>({doc:()=>({get:doc.get,async set(o){const {data:r}=await SB.from('app_state').select('ts:data->ts,ed:data->editadoPor').eq('user_id',USER.id).maybeSingle();
+ dbShim.collection=()=>({doc:()=>({get:doc.get,async set(o){const uid0=USER&&USER.id;if(!uid0)return;const {data:r}=await SB.from('app_state').select('ts:data->ts,ed:data->editadoPor').eq('user_id',uid0).maybeSingle();if(!USER||USER.id!==uid0)return;
   if(r&&+r.ts>BASE_TS&&r.ed&&r.ed.uid!==USER.id&&BASE_TS){await recarregarMeu(true);return}
   await _set(o);try{BASE_TS=JSON.parse(o.j).ts||Date.now()}catch(e){}casosSync()}})})}
 async function recarregarMeu(conflito){if(ALVO)return;const {data}=await SB.from('app_state').select('data').eq('user_id',USER.id).maybeSingle();if(!data||!data.data)return;
@@ -2955,6 +2956,84 @@ A.rascDescartar=()=>{const k=rascChave();try{if(k)localStorage.removeItem(k)}cat
 function rascLimpar(v){if(!USER)return;try{Object.keys(localStorage).filter(x=>x.startsWith('prumo-rasc:'+USER.id+':'+v+':')).forEach(x=>localStorage.removeItem(x))}catch(e){}}
 {const _r=render;render=function(...a){const r=_r.apply(this,a);setTimeout(rascRestaurar,0);return r}}
 [['fbSalvar','fbNovo'],['reunSalvar','reunEdit'],['pdiSalvar','pdiEdit'],['lidSave','lidEdit'],['recSalvar','recEdit'],['metaSalvar','metaEdit'],['devSalvar','devNovo']].forEach(([a,v])=>{const o=A[a];if(!o)return;A[a]=async(d,b)=>{const r=await o(d,b);const t=stack[stack.length-1];if(!t||t.v!==v)rascLimpar(v);return r}});
+
+/* ================= Espaço do liderado =================
+   O líder cadastra o e-mail do liderado; PDI, próximas 1:1 e reconhecimentos são compartilhados
+   automaticamente, e o resumo de feedback só quando o líder envia. O liderado vê apenas esses itens
+   (tabela lid_share, com RLS por e-mail confirmado) e responde por responder_share. */
+let SH={meus:[],minhas:[],ok:false},LIDMODO=false;
+const fdh=t=>{const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(String(t||''));return m?`${m[3]}/${m[2]} às ${m[4]}`:String(t||'')};
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||'');
+async function shCarregar(){if(!USER||!SB)return false;const {data,error}=await SB.from('lid_share').select('*');if(error)return false;const r=data||[],antes=JSON.stringify([SH.meus,SH.minhas]);
+ SH.meus=r.filter(x=>x.lider_id===USER.id);SH.minhas=r.filter(x=>x.lider_id!==USER.id);SH.ok=true;return antes!==JSON.stringify([SH.meus,SH.minhas])}
+function shItens(){const t=hoje(),out=[],base=l=>({lider_id:USER.id,lid_ref:l.id,lid_nome:(l.nome||'').slice(0,80),email:l.email,lider_nome:(S.perfil.nome||'').slice(0,80)});
+ S.lid.filter(l=>l.email&&emailOk(l.email)&&l.status!=='inativo').forEach(l=>{
+  S.pdi.filter(p=>p.lid===l.id&&p.status!=='cancelado').forEach(p=>out.push({...base(l),tipo:'pdi',item_id:p.id,dados:{comp:p.comp||'',obj:p.obj||'',result:p.result||'',prazo:p.prazo||'',status:p.status||'',acoes:(p.acoes||[]).map(a=>({t:a.t,prazo:a.prazo||'',ok:!!a.ok}))}}));
+  S.reun.filter(r=>r.lid===l.id&&r.status==='agendada'&&r.data>=t).forEach(r=>out.push({...base(l),tipo:'reun',item_id:r.id,dados:{data:r.data,hora:r.hora||'',modelo:r.modelo||''}}));
+  (S.rec||[]).filter(r=>r.lid===l.id).forEach(r=>out.push({...base(l),tipo:'rec',item_id:r.id,dados:{data:r.data,cat:r.cat||'',msg:r.msg||r.texto||''}}))});return out}
+let shT=null;function shAgendar(){clearTimeout(shT);shT=setTimeout(shSync,2500)}
+async function shSync(){if(!USER||ALVO||!SB||LIDMODO)return;if(!S.lid.some(l=>l.email)&&!SH.meus.length)return;if(!SH.ok)await shCarregar();
+ const k=x=>x.tipo+':'+x.item_id,novos=shItens(),atual=new Map(SH.meus.filter(x=>x.tipo!=='resumo').map(x=>[k(x),x]));
+ const up=novos.filter(n=>{const a=atual.get(k(n));return !a||a.email!==n.email||a.lid_nome!==n.lid_nome||a.lider_nome!==n.lider_nome||JSON.stringify(a.dados)!==JSON.stringify(n.dados)});
+ const del=[...atual.values()].filter(a=>!novos.some(n=>k(n)===k(a))).map(a=>a.id).concat(SH.meus.filter(x=>x.tipo==='resumo'&&(()=>{const e=S.ev.find(v=>v.id===x.item_id),l=e&&S.lid.find(y=>y.id===e.lid);return !e||!l||l.email!==x.email})()).map(x=>x.id));
+ if(up.length)await SB.from('lid_share').upsert(up,{onConflict:'lider_id,tipo,item_id'});if(del.length)await SB.from('lid_share').delete().in('id',del);if(up.length||del.length)await shCarregar()}
+{const _sv=save;save=function(...a){const r=_sv.apply(this,a);if(!ALVO&&!LIDMODO)shAgendar();return r}}
+{const _e=eqAoEntrar;eqAoEntrar=async function(...a){const u0=USER&&USER.id;const r=await _e.apply(this,a);if(!USER||USER.id!==u0)return r;await shCarregar();if(!USER||USER.id!==u0)return r;if(SH.minhas.length&&S.perfil&&(!S.perfil.onb||S.demoHash)){LIDMODO=true}render();shSync();return r}}
+setInterval(async()=>{if(!USER||document.hidden)return;const ae=document.activeElement;if(ae&&/TEXTAREA|INPUT/.test(ae.tagName))return;if((LIDMODO||SH.minhas.length||SH.meus.length)&&await shCarregar())render()},60000);
+
+/* --- líder: enviar o resumo ao liderado --- */
+{const _r=A.pdfFbResumo;A.pdfFbResumo=d=>{_r(d);const e=S.ev.find(x=>x.id===d.id),l=e&&S.lid.find(x=>x.id===e.lid),b=document.querySelector('#sheet .btns');if(!b||!e)return;
+ const ja=SH.meus.find(x=>x.tipo==='resumo'&&x.item_id===e.id),pn=l?(l.nome||'').split(' ')[0]:'';
+ b.insertAdjacentHTML('afterend',l&&l.email?`<button class="btn line full" style="margin-top:8px" data-a="shEnviarResumo" data-id="${e.id}">${ic('send')} ${ja?'Atualizar no espaço de '+esc(pn):'Enviar ao espaço de '+esc(pn)+' no Prumo Feedback'}</button>${ja?`<p class="xs mut" style="margin-top:4px">Enviado em ${esc(fd(String(ja.updated_at).slice(0,10)))}${ja.resposta&&ja.resposta.ciencia?' · ciência em '+esc(fdh(ja.resposta.ciencia)):''}</p>`:''}`:`<p class="xs mut" style="margin-top:8px">${l?'Cadastre o e-mail de '+esc(pn)+' para enviar o resumo pelo app.':''}</p>`)}}
+A.shEnviarResumo=async d=>{const e=S.ev.find(x=>x.id===d.id),l=e&&S.lid.find(x=>x.id===e.lid);if(!e||!l||!l.email)return;const ta=$('#rs_txt');if(ta)e.resumoLid=ta.value;
+ const row={lider_id:USER.id,lider_nome:(S.perfil.nome||'').slice(0,80),lid_ref:l.id,lid_nome:(l.nome||'').slice(0,80),email:l.email,tipo:'resumo',item_id:e.id,dados:{titulo:(e.fb&&e.fb.titulo)||'Conversa de feedback',data:e.data,texto:e.resumoLid||'',cie:!!($('#rs_cie')&&$('#rs_cie').checked),com:$('#rs_com')?$('#rs_com').checked:true}};
+ const {error}=await SB.from('lid_share').upsert([row],{onConflict:'lider_id,tipo,item_id'});if(error)return toast('Não consegui enviar agora.');e.enviadoLid=hoje();save();await shCarregar();closeSheet();render();toast('Resumo enviado ao espaço de '+(l.nome||'').split(' ')[0])};
+
+/* --- líder: respostas do liderado --- */
+const shRow=(tipo,id)=>SH.meus.find(x=>x.tipo===tipo&&x.item_id===id);
+function shVisto(row){if(!row||!row.resposta||!row.resposta.visto)return;S.shVisto=S.shVisto||{};if(S.shVisto[row.id]!==row.resposta.visto){S.shVisto[row.id]=row.resposta.visto;setTimeout(save,0)}}
+{const _v=V.fbVer;V.fbVer=p=>{const r=_v(p),row=!ALVO&&shRow('resumo',p.id);if(!row)return r;const rp=row.resposta||{},pn=(row.lid_nome||'').split(' ')[0];shVisto(row);
+ r.h+=`<div class="card" style="margin-top:14px;border-left:4px solid var(--plum)"><p style="font-weight:600">No espaço de ${esc(pn)}</p><p class="sm mut" style="margin-top:4px">Resumo enviado em ${esc(fd(String(row.updated_at).slice(0,10)))}${row.dados.cie?' · ciência pedida':''}</p>
+ ${rp.ciencia?`<p class="sm" style="margin-top:8px">${ic('check')} <b>${esc(pn)} deu ciência</b> em ${esc(fdh(rp.ciencia))}</p>`:`<p class="sm mut" style="margin-top:8px">${row.dados.cie?'Ainda sem ciência.':'Ainda não respondeu.'}</p>`}
+ ${rp.comentario?`<p class="sm" style="margin-top:8px"><b>Comentário de ${esc(pn)}:</b></p><p class="sm" style="white-space:pre-line;margin-top:2px">${esc(rp.comentario)}</p>`:''}</div>`;return r}}
+{const _v=V.pdiVer;V.pdiVer=p=>{const r=_v(p),row=!ALVO&&shRow('pdi',p.id),x=S.pdi.find(y=>y.id===p.id);if(!row||!x)return r;shVisto(row);const pn=(row.lid_nome||'').split(' ')[0],fe=(row.resposta&&row.resposta.feitas)||[],pend=(x.acoes||[]).filter(a=>!a.ok&&fe.includes(a.t));
+ r.h+=`<div class="card" style="margin-top:14px;border-left:4px solid var(--plum)"><p style="font-weight:600">No espaço de ${esc(pn)}</p>${pend.length?`<p class="sm" style="margin-top:6px">${esc(pn)} marcou como feitas:</p>${pend.map(a=>`<div class="row" style="min-height:0;padding:8px 10px;margin-top:6px;cursor:default"><span class="grow sm">${esc(a.t)}</span><button class="btn sm" data-a="shConfAcao" data-id="${x.id}" data-t="${esc(a.t)}">Confirmar</button></div>`).join('')}`:`<p class="sm mut" style="margin-top:4px">${esc(pn)} acompanha este PDI pelo app. Nenhuma ação nova marcada.</p>`}</div>`;return r}}
+A.shConfAcao=d=>{const x=S.pdi.find(y=>y.id===d.id);if(!x)return;const a=(x.acoes||[]).find(y=>y.t===d.t);if(a){a.ok=true;save();render();toast('Ação confirmada')}};
+{const _v=V.reunVer;V.reunVer=p=>{const r=_v(p),row=!ALVO&&shRow('reun',p.id),x=S.reun.find(y=>y.id===p.id);if(!row||!x)return r;shVisto(row);const pn=(row.lid_nome||'').split(' ')[0],pa=(row.resposta&&row.resposta.pauta)||[];if(!pa.length)return r;
+ r.h=`<div class="card" style="margin-bottom:14px;border-left:4px solid var(--plum)"><p style="font-weight:600">Assuntos sugeridos por ${esc(pn)}</p><ul class="sm" style="margin:6px 0 0;padding-left:18px;line-height:1.6">${pa.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><button class="btn sm line" style="margin-top:8px" data-a="shPautaAdd" data-id="${x.id}">Adicionar à pauta</button></div>`+r.h;return r}}
+A.shPautaAdd=d=>{const x=S.reun.find(y=>y.id===d.id),row=shRow('reun',d.id);if(!x||!row)return;const pa=(row.resposta&&row.resposta.pauta)||[],cur=String(x.pauta||'');const novos=pa.filter(t=>!cur.includes(t));if(!novos.length)return toast('Já estão na pauta.');x.pauta=(cur.trim()?cur.trim()+'\n':'')+novos.map(t=>'- '+t).join('\n');save();render();toast('Adicionado à pauta')};
+function shNovidades(){if(ALVO)return[];const v=S.shVisto||{};return SH.meus.filter(x=>x.resposta&&x.resposta.visto&&x.resposta.visto>(v[x.id]||''))}
+{const _h=V.home;V.home=p=>{const r=_h(p);if(ALVO||LIDMODO)return r;const n=shNovidades();if(!n.length)return r;const vv={resumo:'fbVer',pdi:'pdiVer',reun:'reunVer',rec:'recVer'};
+ const txt=x=>{const pn=(x.lid_nome||'').split(' ')[0],rp=x.resposta;return x.tipo==='resumo'?(rp.comentario?pn+' comentou o resumo do feedback':pn+' deu ciência no resumo do feedback'):x.tipo==='pdi'?pn+' marcou ações do PDI':x.tipo==='reun'?pn+' sugeriu assuntos para a 1:1':pn+' respondeu'};
+ const c=`<div class="card" style="margin-bottom:14px;border-left:4px solid var(--plum)"><p style="font-weight:600;margin-bottom:6px">Respostas dos liderados</p>${n.slice(0,4).map(x=>`<button class="row" style="min-height:0;padding:9px 10px;margin-top:4px" data-a="go" data-v="${vv[x.tipo]}" data-id="${x.item_id}"><span class="grow sm">${esc(txt(x))}</span>${ic('chev')}</button>`).join('')}</div>`;
+ const i=r.h.indexOf('</section>');r.h=i>=0?r.h.slice(0,i+10)+c+r.h.slice(i+10):c+r.h;return r}}
+
+/* --- liderado: meu espaço --- */
+let shPautaTxt={};
+V.meuEspaco=()=>{const G={};SH.minhas.forEach(x=>{(G[x.lider_id]=G[x.lider_id]||{nome:x.lider_nome||'Seu gestor',rows:[]}).rows.push(x)});const ids=Object.keys(G);
+ if(!ids.length)return {t:'Meu espaço',h:`<div class="empty card"><p>Ainda não há nada compartilhado com você.</p><p class="sm mut" style="margin-top:6px">Quando seu gestor cadastrar seu e-mail, seus PDIs, próximas 1:1, reconhecimentos e resumos de conversas aparecem aqui.</p></div>`};
+ const t=hoje();
+ return {t:'Meu espaço',h:`<p class="sm mut" style="margin-bottom:12px">Aqui ficam os registros que seu gestor compartilhou com você. Você pode dar ciência, comentar, marcar ações do PDI e sugerir assuntos para a 1:1.</p>`+ids.map(id=>{const g=G[id],R=tp=>g.rows.filter(x=>x.tipo===tp);
+  const reun=R('reun').filter(x=>x.dados.data>=t).sort((a,b)=>(a.dados.data+a.dados.hora).localeCompare(b.dados.data+b.dados.hora)),res=R('resumo').sort((a,b)=>String(b.dados.data).localeCompare(String(a.dados.data))),pdi=R('pdi'),rec=R('rec').sort((a,b)=>String(b.dados.data).localeCompare(String(a.dados.data)));
+  return `${ids.length>1?`<h2 style="margin:18px 0 4px">Com ${esc(g.nome)}</h2>`:`<p class="sm" style="margin-bottom:8px">Gestor: <b>${esc(g.nome)}</b></p>`}
+  ${reun.length?`<div class="sec"><h3>Próximas 1:1</h3></div>${reun.map(x=>{const pa=(x.resposta&&x.resposta.pauta)||[];return `<div class="card" style="margin-bottom:10px"><p><span class="agtp" style="--c:#E8604C">1:1</span><br><b style="font-weight:600">${esc(fd(x.dados.data))}${x.dados.hora?' às '+esc(x.dados.hora):''}</b>${x.dados.modelo?` <span class="sm mut">· ${esc(x.dados.modelo)}</span>`:''}</p>
+   ${pa.length?`<p class="sm" style="margin-top:8px">Assuntos que você sugeriu:</p><ul class="sm" style="margin:4px 0 0;padding-left:18px">${pa.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+   <div style="display:flex;gap:6px;margin-top:8px"><input id="shp_${x.id}" placeholder="Sugerir um assunto para a conversa" value="${esc(shPautaTxt[x.id]||'')}" style="flex:1"><button class="btn sm" data-a="shPauta" data-id="${x.id}">Sugerir</button></div></div>`}).join('')}`:''}
+  ${res.length?`<div class="sec"><h3>Resumos de conversas</h3></div>${res.map(x=>{const rp=x.resposta||{};return `<div class="card" style="margin-bottom:10px"><p><span class="agtp" style="--c:#4A2D5E">Feedback</span><br><b style="font-weight:600">${esc(x.dados.titulo||'Conversa de feedback')}</b> <span class="sm mut">· ${esc(fd(x.dados.data))}</span></p><p class="sm" style="white-space:pre-line;margin-top:8px">${esc(x.dados.texto||'')}</p>
+   ${x.dados.cie?(rp.ciencia?`<p class="sm" style="margin-top:10px">${ic('check')} Você deu ciência em ${esc(fdh(rp.ciencia))}.</p>`:`<button class="btn sm" style="margin-top:10px" data-a="shCiencia" data-id="${x.id}">${ic('check')} Dar ciência</button><p class="xs mut" style="margin-top:4px">Dar ciência indica que você recebeu e leu, não que concorda.</p>`):''}
+   ${x.dados.com!==false?`<label class="f" style="margin-top:10px">Seu comentário (opcional)<textarea id="shc_${x.id}" placeholder="Se quiser, registre a sua visão sobre a conversa">${esc(rp.comentario||'')}</textarea></label><button class="btn sm line" data-a="shComentar" data-id="${x.id}">${rp.comentario?'Atualizar comentário':'Enviar comentário'}</button>${rp.comentario_em?`<span class="xs mut" style="margin-left:8px">enviado em ${esc(fdh(rp.comentario_em))}</span>`:''}`:''}</div>`}).join('')}`:''}
+  ${pdi.length?`<div class="sec"><h3>Meu PDI</h3></div>${pdi.map(x=>{const fe=(x.resposta&&x.resposta.feitas)||[];return `<div class="card" style="margin-bottom:10px"><p><span class="agtp" style="--c:#3B7DD8">PDI</span><br><b style="font-weight:600">${esc(x.dados.comp)}</b>${x.dados.prazo?` <span class="sm mut">· até ${esc(fd(x.dados.prazo))}</span>`:''}</p><p class="sm" style="margin-top:6px">${esc(x.dados.obj)}</p>${x.dados.result?`<p class="sm mut" style="margin-top:4px">Resultado esperado: ${esc(x.dados.result)}</p>`:''}
+   ${(x.dados.acoes||[]).length?`<p class="sm" style="font-weight:600;margin-top:10px">Ações</p>${x.dados.acoes.map((a,i)=>{const feito=a.ok||fe.includes(a.t);return `<label class="row" style="min-height:0;padding:9px 10px;margin-top:6px;cursor:${a.ok?'default':'pointer'}"><input type="checkbox" ${feito?'checked':''} ${a.ok?'disabled':''} data-shfeita="${x.id}" data-t="${esc(a.t)}" style="width:20px;min-height:20px;flex:none"><span class="grow sm">${esc(a.t)}${a.prazo?` <span class="mut">· até ${esc(fd(a.prazo))}</span>`:''}${a.ok?' <span class="xs mut">(confirmada pelo gestor)</span>':fe.includes(a.t)?' <span class="xs mut">(aguardando confirmação)</span>':''}</span></label>`}).join('')}`:''}</div>`}).join('')}`:''}
+  ${rec.length?`<div class="sec"><h3>Reconhecimentos</h3></div>${rec.map(x=>`<div class="card" style="margin-bottom:10px"><p><span class="agtp" style="--c:#22A894">Reconhecimento</span> <span class="sm mut">· ${esc(fd(x.dados.data))}</span></p><p class="sm" style="white-space:pre-line;margin-top:6px">${esc(x.dados.msg)}</p></div>`).join('')}`:''}`}).join('')}};
+async function shResp(id,resp,ok){const {data,error}=await SB.rpc('responder_share',{p_id:id,p_resp:resp});if(error){toast(/email_nao_confirmado/.test(error.message||'')?'Confirme seu e-mail pelo link que enviamos para continuar.':'Não consegui enviar agora.');return false}
+ const x=SH.minhas.find(y=>y.id===id);if(x)x.resposta=data;if(ok)toast(ok);render();return true}
+A.shCiencia=d=>shResp(d.id,{ciencia:true},'Ciência registrada');
+A.shComentar=d=>{const t=(val('shc_'+d.id)||'').trim();if(!t)return toast('Escreva o comentário.');shResp(d.id,{comentario:t},'Comentário enviado')};
+A.shPauta=d=>{const t=(val('shp_'+d.id)||'').trim();if(!t)return toast('Escreva o assunto.');const x=SH.minhas.find(y=>y.id===d.id);const pa=[...((x&&x.resposta&&x.resposta.pauta)||[]),t];shPautaTxt[d.id]='';shResp(d.id,{pauta:pa},'Assunto sugerido')};
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-shfeita]');if(!c)return;const x=SH.minhas.find(y=>y.id===c.dataset.shfeita);if(!x)return;let fe=[...((x.resposta&&x.resposta.feitas)||[])];if(c.checked){if(!fe.includes(c.dataset.t))fe.push(c.dataset.t)}else fe=fe.filter(t=>t!==c.dataset.t);shResp(x.id,{feitas:fe},c.checked?'Ação marcada como feita':'Marcação retirada')});
+{const _mg=menuGroups;menuGroups=()=>{const G=_mg();if(!SH.minhas.length)return G;const c=G.find(g=>g[0]==='Conta');const it=['user','Meu espaço (liderado)','meuEspaco'];if(c)c[1].unshift(it);else G.push(['Conta',[it]]);return G}}
+{const _r=render;render=function(...a){if(LIDMODO&&USER){document.body.classList.remove('modo-alvo');const v=V.meuEspaco();app.className='lidmodo';app.innerHTML=`<header class="lmhd"><span class="hdbrand"><span class="wm">${LOGO}</span>rumo&nbsp;<b>Feedback</b></span><button class="btn sm ghost" data-a="sair">Sair</button></header><main><h1 style="font-size:22px;margin-bottom:6px">Meu espaço</h1>${v.h}<div class="card" style="margin-top:20px"><p class="sm">Você também lidera pessoas ou faz devolutivas de seleção?</p><button class="btn sm line" style="margin-top:8px" data-a="lidModoSair">Configurar meu Prumo Feedback</button></div></main>`;return}return _r.apply(this,a)}}
+A.lidModoSair=()=>{LIDMODO=false;if(S.demoHash){S=blank();S.owner=USER.id}render()};
 
 }
 </script>

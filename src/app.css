@@ -490,3 +490,4 @@ details.mp>summary::-webkit-details-marker{display:none}
 .micin{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);color:var(--plum);display:grid;place-items:center;cursor:pointer}.micin svg{width:17px;height:17px}.micin.rec{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 25%,transparent)}}
 .micin.rec{display:grid}
+.lidmodo{max-width:760px;margin:0 auto;padding:0 16px 40px;display:block!important}.lidmodo main{padding:0!important;margin:0!important}.lmhd{display:flex;justify-content:space-between;align-items:center;padding:16px 0 18px;font-size:20px;font-weight:700}

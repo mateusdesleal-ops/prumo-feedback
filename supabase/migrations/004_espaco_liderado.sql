@@ -1,0 +1,5 @@
+-- Espaço do liderado: itens compartilhados pelo líder (PDI, 1:1, reconhecimentos e resumos enviados).
+-- Aplicado via MCP em 2026-12-07 (lid_share + lid_share_protege_resposta). Ver o banco para a versão em vigor.
+-- Tabela public.lid_share com RLS: líder lê/escreve as próprias linhas; liderado lê as linhas do próprio
+-- e-mail confirmado (meu_email_confirmado) e responde apenas por public.responder_share(id, resposta).
+-- O gatilho lid_share_guard impede o líder de alterar a coluna resposta.

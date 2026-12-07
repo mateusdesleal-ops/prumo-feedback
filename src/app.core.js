@@ -44,7 +44,7 @@ function seed(){
  return s;
 }
 function migrate(s){const b=blank();for(const k in b)if(s[k]===undefined)s[k]=b[k];if(s.uso.mes!==hoje().slice(0,7))s.uso={mes:hoje().slice(0,7),voz:0,video:0,extraVoz:s.uso.extraVoz||0,extraVideo:s.uso.extraVideo||0,mentor:0};return s}
-function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}if(CAP.db&&CAP.uid){try{await CAP.db.collection('data/users/'+CAP.uid).doc('app').set({j})}catch(e){}}},500)}
+function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{S.ts=Date.now();if(CAP.uid)S.owner=CAP.uid;const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}if(CAP.db&&CAP.uid){try{await CAP.db.collection('data/users/'+CAP.uid).doc('app').set({j})}catch(e){}}},500)}
 const planoReal=()=>PLANOS.find(p=>p.id===S.plano)||PLANOS[0];
 const plano=()=>{const p=planoReal();return ACESSO_LIVRE?{...p,lid:9999,voz:9999,mentor:null}:p};
 const nomePlano=()=>ACESSO_LIVRE?'Acesso de teste':S.plano;
@@ -204,7 +204,7 @@ A.teamF=d=>{teamF=d.f;render()};
 V.lidEdit=p=>{const l=S.lid.find(x=>x.id===p.id)||{status:'ativo',comp:[]};return {t:p.id?'Editar liderado':'Novo liderado',h:`
  <label class="f">Nome ou identificação abreviada *<input id="l_nome" value="${esc(l.nome)}"></label>
  <label class="f">Cargo<input id="l_cargo" value="${esc(l.cargo)}"></label>
- <label class="f">Nível do cargo${sel('l_niv',NIVEIS_CARGO.map(n=>[n,n||'Selecione']),l.nivel||'')}</label>
+ <label class="f">Nível do cargo${sel('l_niv',NIVEIS_CARGO.map(n=>[n,n||'Selecione']),l.nivel||'')}</label><label class="f">E-mail (opcional)<input id="l_email" type="email" autocomplete="off" value="${esc(l.email||'')}" placeholder="nome@empresa.com.br"></label><p class="xs mut" style="margin:-6px 0 12px">Com o e-mail, a pessoa pode entrar no Prumo Feedback e ver o próprio espaço: PDI, próximas 1:1, reconhecimentos e os resumos que você enviar. Suas anotações e preparações nunca aparecem para ela.</p>
  <label class="f">Departamento<input id="l_depto" value="${esc(l.depto)}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">Ingresso<input type="date" id="l_ing" value="${esc(l.ingresso)}"></label><label class="f">Início na função<input type="date" id="l_fun" value="${esc(l.funcao)}"></label></div>
  <div class="card mp" style="margin:4px 0 14px"><div class="mphd"><span class="mpl" style="width:34px;height:34px;font-size:15px;background:var(--teal)">${ic('spark')}</span><span class="grow"><b>Preencher</b><br><span class="sm mut">Responsabilidades, objetivos e competências sugeridos pelo cargo, nível, área e tempo na função. Depois é só revisar.</span></span></div><div class="btns" style="margin-top:10px"><button class="btn sm" data-a="lidIA">${ic('spark')} Gerar sugestão</button><button class="btn sm ghost" data-a="lidIAUndo" id="l_undo" style="display:none">Desfazer</button></div></div>
@@ -289,7 +289,7 @@ A.lidIA=async()=>{const cargo=val('l_cargo'),niv=val('l_niv'),dep=val('l_depto')
 A.lidIAUndo=()=>{if(!LID_UNDO)return;$('#l_resp').value=LID_UNDO.resp;$('#l_obj').value=LID_UNDO.obj;const box=$('#l_comp');if(box){box.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',LID_UNDO.comp.includes(b.dataset.val)))}const u=$('#l_undo');if(u)u.style.display='none';LID_UNDO=null};
 A.lidSave=d=>{const nome=val('l_nome');if(!nome)return toast('Informe o nome ou uma identificação.');const st=val('l_st');
  if(!d.id&&st==='ativo'&&ativos().length>=plano().lid)return sheet(`<h3>Limite do plano ${esc(S.plano)}</h3><p class="mut" style="margin:8px 0">Seu plano permite ${plano().lid} liderados ativos.</p><div class="btns"><button class="btn full" data-a="goPlanos">Ver planos</button></div>`);
- const o={nome,cargo:val('l_cargo'),nivel:val('l_niv'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
+ const em=(val('l_email')||'').trim().toLowerCase();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return toast('Confira o e-mail.');const o={nome,email:em,cargo:val('l_cargo'),nivel:val('l_niv'),depto:val('l_depto'),ingresso:val('l_ing'),funcao:val('l_fun'),resp:val('l_resp'),obj:val('l_obj'),comp:chipsVal('l_comp'),obs:val('l_obs'),status:st};
  if(d.id)Object.assign(S.lid.find(x=>x.id===d.id),o);else S.lid.push({id:nid(),...o});save();toast('Liderado salvo');back()};
 A.lidDel=d=>confirmBox('Excluir este liderado e todos os registros ligados a ele?','Excluir',()=>{const id=d.id;S.lid=S.lid.filter(x=>x.id!==id);['ev','reun','rec'].forEach(k=>S[k]=S[k].filter(x=>x.lid!==id));S.pdi=S.pdi.filter(x=>x.lid!==id);save();stack=[{v:'team',p:{}}];render()});
 function timeline(lid){const it=[];
