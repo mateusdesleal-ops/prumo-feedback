@@ -491,3 +491,6 @@ details.mp>summary::-webkit-details-marker{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 25%,transparent)}}
 .micin.rec{display:grid}
 .lidmodo{max-width:760px;margin:0 auto;padding:0 16px 40px;display:block!important}.lidmodo main{padding:0!important;margin:0!important}.lmhd{display:flex;justify-content:space-between;align-items:center;padding:16px 0 18px;font-size:20px;font-weight:700}
+
+#app.lidmodo{display:block!important;max-width:none;padding:0}.lmwrap{max-width:760px;margin:0 auto;padding:0 18px 40px}
+.lmbrand{display:flex;align-items:flex-end;gap:0;font-size:22px;font-weight:700;color:var(--plum);line-height:1}.lmbrand .wm{display:inline-flex;height:26px}.lmbrand .wm svg{height:26px;width:auto}.lmbrand b{color:#E8604C;margin-left:.3em;font-weight:700}
