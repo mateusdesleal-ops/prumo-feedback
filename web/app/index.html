@@ -955,7 +955,7 @@ V.evVer=p=>{const e=S.ev.find(x=>x.id===p.id);if(!e)return {t:'Registro',h:empty
  <div class="btns">${e.tipo==='compromisso'&&e.status!=='concluido'?`<button class="btn" data-a="evOk" data-id="${e.id}">Marcar como concluído</button>`:''}<button class="btn danger" data-a="evDel" data-id="${e.id}">Excluir</button></div>`}};
 A.evOk=d=>{const e=S.ev.find(x=>x.id===d.id);e.status='concluido';save();toast('Concluído');render()};
 A.evDel=d=>confirmBox('Excluir este registro?','Excluir',()=>{S.ev=S.ev.filter(x=>x.id!==d.id);save();back()});
-{const _rb=render;render=function(...a){const r=_rb.apply(this,a);try{if(!S||soRH())return r;const n=pendTotal();document.querySelectorAll('[data-a="tab"][data-v="team"]').forEach(b=>{let x=b.querySelector('.navbadge');if(!n){if(x)x.remove();return}if(!x){x=document.createElement('span');x.className='navbadge';b.style.position=b.style.position||'relative';b.appendChild(x)}x.textContent=n;x.title=n+' liderado(s) com pendência'})}catch(e){}return r}}
+{const _rb=render;render=function(...a){const r=_rb.apply(this,a);try{if(!S||soRH())return r;const n=pendTotal();document.querySelectorAll('nav.tabs [data-a="tab"][data-v="team"],aside [data-a="tab"][data-v="team"],.side [data-a="tab"][data-v="team"],#side [data-a="tab"][data-v="team"]').forEach(b=>{let x=b.querySelector('.navbadge');if(!n){if(x)x.remove();return}if(!x){x=document.createElement('span');x.className='navbadge';b.style.position=b.style.position||'relative';b.appendChild(x)}x.textContent=n;x.title=n+' liderado(s) com pendência'})}catch(e){}return r}}
 
 A.goPlanos=()=>{closeSheet();go('assinatura')};
 /* ---------- feedback ---------- */
