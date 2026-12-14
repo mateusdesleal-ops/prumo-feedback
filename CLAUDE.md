@@ -17,7 +17,8 @@ devolutivas, 1:1, PDI e mentor). Faz parte da família Prumo, mas é outro proje
   reconhecimentos são compartilhados automaticamente; o resumo de feedback só quando o líder envia.
 - Gestor acima vê a equipe de baixo em "Liderados" e "Minha área"; registros feitos pelo supervisor.
 - Treinar conversa: cada simulação sorteia reação, argumentos, contexto pessoal e ponto de virada (`VAR_RH`/`VAR_LID`
-  em `src/app.sim.js`).
+  em `src/app.sim.js`). No cenário personalizado e nos perfis criados pelo usuário, o que ele definiu tem prioridade;
+  o sorteio só varia intensidade, contexto pessoal e um argumento extra.
 - Planos e preços escondidos durante o acesso de teste (`ACESSO_LIVRE=true`).
 
 ## Sobre o Mateus e o jeito de trabalhar
