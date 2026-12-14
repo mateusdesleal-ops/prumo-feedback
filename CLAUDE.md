@@ -10,6 +10,16 @@ devolutivas, 1:1, PDI e mentor). Faz parte da família Prumo, mas é outro proje
 - Supabase: projeto `prumo-lider` (não é o mesmo do app Prumo). Funções `ai` (Gemini, Groq de reserva) e `live-token`.
 - No plano gratuito do Gemini, use só casos fictícios nos testes.
 
+## Decisões e recursos recentes
+
+- Nome sempre "Prumo Feedback" (existe o Prumo Vida em Ordem). Nada de "IA" nos botões e textos do app.
+- Espaço do liderado: tabela `lid_share` (RLS por e-mail confirmado; "Confirm email" ligado no Supabase). PDI, 1:1 e
+  reconhecimentos são compartilhados automaticamente; o resumo de feedback só quando o líder envia.
+- Gestor acima vê a equipe de baixo em "Liderados" e "Minha área"; registros feitos pelo supervisor.
+- Treinar conversa: cada simulação sorteia reação, argumentos, contexto pessoal e ponto de virada (`VAR_RH`/`VAR_LID`
+  em `src/app.sim.js`).
+- Planos e preços escondidos durante o acesso de teste (`ACESSO_LIVRE=true`).
+
 ## Sobre o Mateus e o jeito de trabalhar
 
 - O dono é o Mateus. Fale sempre em português do Brasil, com respostas curtas e diretas. Ele não programa: entregue
